@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydronom — Сучасна сантехніка та рішення для ванної кімнати | Чернівці</title>
+  <meta
+    name="description"
+    content="Магазин сантехніки та товарів для ванної кімнати Hydronom у Чернівцях (вул. Шухевича, 7). Змішувачі, ванни, умивальники, інсталяції, рушникосушки. Рейтинг 5.0 на Google Картах."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter (з підтримкою кирилиці) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#0F172A',
+              accent: '#0284C7',
+              accentHover: '#0369A1',
+              surface: '#F8FAFC',
+              muted: '#64748B',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(15, 23, 42, 0.06)',
+            card: '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #0F172A;
+      background-color: #FFFFFF;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Тонкий патерн для Hero-блоку */
+    .bg-grid-subtle {
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Плавна поява модального вікна */
+    .modal-enter {
+      animation: modalFadeIn 0.2s ease-out forwards;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- ==================== 1. HEADER ==================== -->
+  <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Логотип -->
+        <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+          <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0F172A] text-white group-hover:bg-[#0284C7] transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              <path d="M12 18a4 4 0 0 0 4-4" stroke-opacity="0.6" />
+            </svg>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-display font-bold text-xl tracking-tight text-[#0F172A] leading-none">Hydronom</span>
+            <span class="text-[11px] font-medium text-slate-500 tracking-wide uppercase mt-0.5">Чернівці</span>
+          </div>
+        </a>
+
+        <!-- Десктопна навігація -->
+        <nav class="hidden md:flex items-center gap-8" aria-label="Головна навігація">
+          <a href="#catalog" class="text-sm font-medium text-slate-600 hover:text-[#0284C7] transition-colors">Каталог</a>
+          <a href="#advantages" class="text-sm font-medium text-slate-600 hover:text-[#0284C7] transition-colors">Переваги</a>
+          <a href="#reviews" class="text-sm font-medium text-slate-600 hover:text-[#0284C7] transition-colors">Відгуки</a>
+          <a href="#contacts" class="text-sm font-medium text-slate-600 hover:text-[#0284C7] transition-colors">Контакти</a>
+        </nav>
+
+        <!-- Кнопки швидкого зв'язку (Десктоп) -->
+        <div class="hidden md:flex items-center gap-3">
+          <a
+            href="https://www.instagram.com/hydronom.shop"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram Hydronom"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:border-[#0284C7] hover:text-[#0284C7] hover:bg-sky-50/50 transition-all"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </a>
+          <a
+            href="tel:+380665055956"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-medium hover:bg-[#0284C7] transition-colors shadow-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Зателефонувати</span>
+          </a>
+        </div>
+
+        <!-- Кнопка мобільного меню -->
+        <div class="flex md:hidden items-center gap-2">
+          <a
+            href="tel:+380665055956"
+            aria-label="Зателефонувати"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#0F172A] text-white"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Відкрити меню"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Мобільне меню -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white">
+      <div class="px-4 py-4 space-y-1">
+        <a href="#catalog" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0284C7]">Каталог</a>
+        <a href="#advantages" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0284C7]">Переваги</a>
+        <a href="#reviews" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0284C7]">Відгуки</a>
+        <a href="#contacts" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0284C7]">Контакти</a>
+
+        <div class="pt-3 mt-3 border-t border-slate-100 flex flex-col gap-2.5">
+          <a
+            href="tel:+380665055956"
+            class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-medium"
+          >
+            <span>+38 (066) 505 59 56</span>
+          </a>
+          <a
+            href="https://www.instagram.com/hydronom.shop"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium"
+          >
+            <span>Instagram @hydronom.shop</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. HERO-СЕКЦІЯ ==================== -->
+    <section class="relative overflow-hidden bg-[#F8FAFC] bg-grid-subtle border-b border-slate-200/70">
+      <!-- Декоративне м'яке світіння -->
+      <div class="pointer-events-none absolute -top-32 right-0 w-[480px] h-[480px] rounded-full bg-sky-200/30 blur-3xl"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 lg:py-24">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Ліва колонка: Текст та CTA -->
+          <div class="lg:col-span-7 space-y-7">
+            <!-- Бейдж довіри -->
+            <a
+              href="https://maps.app.goo.gl/qieWqozALbnFHHBKA"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-sm hover:border-[#0284C7]/40 transition-colors"
+            >
+              <span class="flex items-center text-amber-400" aria-hidden="true">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              </span>
+              <span class="text-xs sm:text-sm font-semibold text-[#0F172A]">Рейтинг 5.0 на Google Maps</span>
+              <span class="h-3.5 w-px bg-slate-200"></span>
+              <span class="text-xs text-slate-500">м. Чернівці, вул. Шухевича, 7</span>
+            </a>
+
+            <div class="space-y-4">
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-[3.25rem] font-extrabold tracking-tight text-[#0F172A] leading-[1.12]">
+                Сучасна сантехніка та стильні рішення для вашої ванної кімнати в Чернівцях
+              </h1>
+              <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                Вражаючий вибір змішувачів, ванн, меблів, інсталяцій та аксесуарів від перевірених брендів. Допомагаємо з професійним підбором під ваш дизайн-проєкт та бюджет.
+              </p>
+            </div>
+
+            <!-- Дві CTA-кнопки -->
+            <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+              <a
+                href="#catalog"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-sm sm:text-base shadow-sm transition-all"
+              >
+                <span>Переглянути асортимент</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                data-open-modal="Загальна консультація"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-200 font-semibold text-sm sm:text-base shadow-sm transition-all"
+              >
+                <svg class="w-4 h-4 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Отримати консультацію</span>
+              </button>
+            </div>
+
+            <!-- Міні-показники довіри -->
+            <div class="pt-4 grid grid-cols-3 gap-4 sm:gap-8 border-t border-slate-200/80 max-w-xl">
+              <div>
+                <p class="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">6+ груп</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Повна комплектація ванної</p>
+              </div>
+              <div>
+                <p class="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">100%</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Офіційна гарантія</p>
+              </div>
+              <div>
+                <p class="font-display text-xl sm:text-2xl font-bold text-[#0284C7]">5.0 ★</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Відгуки клієнтів</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Права колонка: Скандинавська візуальна вітрина інтер'єру -->
+          <div class="lg:col-span-5">
+            <div class="relative rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 shadow-soft">
+              <!-- Схематична векторна ілюстрація сучасної ванної в скандинавському стилі -->
+              <div class="relative rounded-2xl bg-gradient-to-br from-slate-50 via-sky-50/40 to-slate-100 border border-slate-100 overflow-hidden aspect-[4/3] flex items-center justify-center p-6">
+                <svg class="w-full h-full max-w-[340px]" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Стильний інтер'єр ванної кімнати">
+                  <!-- Стіна / плитка -->
+                  <rect x="20" y="16" width="320" height="238" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                  <line x1="180" y1="16" x2="180" y2="254" stroke="#F1F5F9" stroke-width="1.5"/>
+                  <line x1="20" y1="135" x2="340" y2="135" stroke="#F1F5F9" stroke-width="1.5"/>
+
+                  <!-- Дзеркало з підсвіткою -->
+                  <circle cx="130" cy="86" r="46" fill="#F0F9FF" stroke="#0284C7" stroke-width="2" stroke-opacity="0.35"/>
+                  <circle cx="130" cy="86" r="39" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <path d="M112 72L126 58M116 86L142 60" stroke="#BAE6FD" stroke-width="2" stroke-linecap="round"/>
+
+                  <!-- Змішувач -->
+                  <path d="M130 156V140C130 133.373 135.373 128 142 128H148" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="130" cy="156" r="5" fill="#0F172A"/>
+
+                  <!-- Умивальник-чаша -->
+                  <path d="M88 158H172C172 174 160 184 130 184C100 184 88 174 88 158Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+
+                  <!-- Тумба під умивальник -->
+                  <rect x="74" y="184" width="112" height="52" rx="6" fill="#0F172A"/>
+                  <line x1="130" y1="184" x2="130" y2="236" stroke="#334155" stroke-width="1.5"/>
+                  <rect x="92" y="196" width="20" height="3" rx="1.5" fill="#94A3B8"/>
+                  <rect x="148" y="196" width="20" height="3" rx="1.5" fill="#94A3B8"/>
+
+                  <!-- Душова стійка та краплі води -->
+                  <path d="M258 236V64C258 54 250 48 240 48H222" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+                  <rect x="206" y="48" width="32" height="6" rx="3" fill="#0284C7"/>
+                  <line x1="214" y1="62" x2="214" y2="74" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+                  <line x1="222" y1="64" x2="222" y2="82" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+                  <line x1="230" y1="62" x2="230" y2="74" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+
+                  <!-- Підвісна рушникосушка -->
+                  <rect x="278" y="96" width="34" height="68" rx="4" stroke="#64748B" stroke-width="2"/>
+                  <line x1="278" y1="114" x2="312" y2="114" stroke="#64748B" stroke-width="2"/>
+                  <line x1="278" y1="132" x2="312" y2="132" stroke="#64748B" stroke-width="2"/>
+                  <line x1="278" y1="150" x2="312" y2="150" stroke="#64748B" stroke-width="2"/>
+                </svg>
+
+                <!-- Плаваючий бейдж в кутку -->
+                <div class="absolute bottom-3 left-3 right-3 sm:right-auto bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-xl px-3.5 py-2.5 shadow-sm flex items-center gap-3">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <div class="text-xs">
+                    <p class="font-semibold text-[#0F172A]">Шоурум у центрі Чернівців</p>
+                    <p class="text-slate-500">вул. Шухевича, 7 · Підбір під проєкт</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Нижня панель картки -->
+              <div class="mt-4 flex items-center justify-between gap-4 px-1">
+                <div>
+                  <p class="text-xs uppercase tracking-wider font-semibold text-[#0284C7]">Швидка консультація</p>
+                  <p class="text-sm font-medium text-slate-700 mt-0.5">Підберемо комплектацію за 15 хв</p>
+                </div>
+                <a
+                  href="https://www.instagram.com/hydronom.shop"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] bg-slate-100 hover:bg-sky-50 hover:text-[#0284C7] px-3 py-2 rounded-lg transition-colors"
+                >
+                  <span>@hydronom.shop</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. КАТЕГОРІЇ ТОВАРІВ (КАТАЛОГ-ПРЕВ'Ю) ==================== -->
+    <section id="catalog" class="py-16 md:py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Заголовок секції -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div class="max-w-2xl">
+            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#0284C7] mb-2">Асортимент</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
+              Основні категорії товарів
+            </h2>
+            <p class="text-slate-600 mt-3 text-base sm:text-lg">
+              Все необхідне для комплектації сучасної ванної кімнати — від прихованого монтажу до фінальних деталей.
+            </p>
+          </div>
+          <a
+            href="https://www.instagram.com/hydronom.shop"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors self-start md:self-auto"
+          >
+            <span>Дивитись новинки в Instagram</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- Сітка з 6 карток -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Картка 1 -->
+          <article class="group flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-6 hover:bg-white hover:border-[#0284C7]/40 hover:shadow-card transition-all">
+            <div>
+              <div class="w-full h-40 rounded-xl bg-white border border-slate-100 flex items-center justify-center mb-5 group-hover:border-sky-100 transition-colors">
+                <svg class="w-20 h-20 text-[#0F172A] group-hover:text-[#0284C7] transition-colors" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 50V22a10 10 0 0 1 20 0v2" />
+                  <path d="M16 50h12" />
+                  <rect x="36" y="24" width="12" height="4" rx="2" fill="currentColor" fill-opacity="0.15" />
+                  <path d="M39 34v3M42 36v4M45 34v3" stroke="#0284C7" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">Змішувачі та душові системи</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Термостатичні та прихованого монтажу системи, змішувачі для умивальників, ванн і гігієнічного душу.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-open-modal="Змішувачі та душові системи"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
+              >
+                <span>Уточнити наявність</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Instagram ↗
+              </a>
+            </div>
+          </article>
+
+          <!-- Картка 2 -->
+          <article class="group flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-6 hover:bg-white hover:border-[#0284C7]/40 hover:shadow-card transition-all">
+            <div>
+              <div class="w-full h-40 rounded-xl bg-white border border-slate-100 flex items-center justify-center mb-5 group-hover:border-sky-100 transition-colors">
+                <svg class="w-20 h-20 text-[#0F172A] group-hover:text-[#0284C7] transition-colors" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 34h44v4a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12v-4z" fill="currentColor" fill-opacity="0.06" />
+                  <path d="M16 34V18a4 4 0 0 1 8 0" />
+                  <path d="M18 50l-2 4M46 50l2 4" />
+                  <path d="M24 22c2 0 3 1.5 3 3" stroke="#0284C7" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">Ванни та душові кабіни</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Окремостоячі та вбудовані акрилові ванни, скляні перегородки Walk-In, піддони та розсувні кабіни.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-open-modal="Ванни та душові кабіни"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
+              >
+                <span>Уточнити наявність</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Instagram ↗
+              </a>
+            </div>
+          </article>
+
+          <!-- Картка 3 -->
+          <article class="group flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-6 hover:bg-white hover:border-[#0284C7]/40 hover:shadow-card transition-all">
+            <div>
+              <div class="w-full h-40 rounded-xl bg-white border border-slate-100 flex items-center justify-center mb-5 group-hover:border-sky-100 transition-colors">
+                <svg class="w-20 h-20 text-[#0F172A] group-hover:text-[#0284C7] transition-colors" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 26h32c0 6-5 10-16 10s-16-4-16-10z" fill="currentColor" fill-opacity="0.06" />
+                  <rect x="14" y="36" width="36" height="16" rx="2" />
+                  <line x1="32" y1="36" x2="32" y2="52" />
+                  <path d="M32 26v-6a3 3 0 0 1 6 0" stroke="#0284C7" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">Умивальники та меблі для ванної</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Накладні та врізні раковини, вологостійкі підвісні тумби, пенали та дзеркала з LED-підсвіткою.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-open-modal="Умивальники та меблі для ванної"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
+              >
+                <span>Уточнити наявність</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Instagram ↗
+              </a>
+            </div>
+          </article>
+
+          <!-- Картка 4 -->
+          <article class="group flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-6 hover:bg-white hover:border-[#0284C7]/40 hover:shadow-card transition-all">
+            <div>
+              <div class="w-full h-40 rounded-xl bg-white border border-slate-100 flex items-center justify-center mb-5 group-hover:border-sky-100 transition-colors">
+                <svg class="w-20 h-20 text-[#0F172A] group-hover:text-[#0284C7] transition-colors" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="20" y="10" width="24" height="22" rx="2" stroke-dasharray="3 2" />
+                  <rect x="27" y="16" width="10" height="6" rx="1.5" stroke="#0284C7" />
+                  <path d="M18 36h28c0 9-5 15-14 15s-14-6-14-15z" fill="currentColor" fill-opacity="0.06" />
+                  <line x1="20" y1="36" x2="44" y2="36" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">Інсталяції та унітази</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Надійні монтажні рами з безшумним змивом, безобідкові підвісні унітази, біде та клавіші змиву.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-open-modal="Інсталяції та унітази"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
+              >
+                <span>Уточнити наявність</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Instagram ↗
+              </a>
+            </div>
+          </article>
+
+          <!-- Картка 5 -->
+          <article class="group flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-6 hover:bg-white hover:border-[#0284C7]/40 hover:shadow-card transition-all">
+            <div>
+              <div class="w-full h-40 rounded-xl bg-white border border-slate-100 flex items-center justify-center mb-5 group-hover:border-sky-100 transition-colors">
+                <svg class="w-20 h-20 text-[#0F172A] group-hover:text-[#0284C7] transition-colors" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="18" y="12" width="28" height="40" rx="3" />
+                  <line x1="18" y1="22" x2="46" y2="22" />
+                  <line x1="18" y1="32" x2="46" y2="32" />
+                  <line x1="18" y1="42" x2="46" y2="42" />
+                  <path d="M26 8c0-2 2-3 2-3M34 8c0-2 2-3 2-3" stroke="#0284C7" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">Рушникосушки та опалення</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Електричні та водяні дизайнерські рушникосушки з нержавіючої сталі, терморегулятори та крани.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-open-modal="Рушникосушки та опалення"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
+              >
+                <span>Уточнити наявність</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Instagram ↗
+              </a>
+            </div>
+          </article>
+
+          <!-- Картка 6 -->
+          <article class="group flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-6 hover:bg-white hover:border-[#0284C7]/40 hover:shadow-card transition-all">
+            <div>
+              <div class="w-full h-40 rounded-xl bg-white border border-slate-100 flex items-center justify-center mb-5 group-hover:border-sky-100 transition-colors">
+                <svg class="w-20 h-20 text-[#0F172A] group-hover:text-[#0284C7] transition-colors" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="24" cy="24" r="8" />
+                  <path d="M24 32v14" />
+                  <rect x="34" y="20" width="16" height="10" rx="2" fill="currentColor" fill-opacity="0.06" />
+                  <path d="M36 42h14M40 42v6" stroke="#0284C7" />
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">Аксесуари та комплектуючі</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Тримачі, дозатори, трапи під плитку, сифони, з'єднувачі та інженерні деталі для бездоганного монтажу.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-open-modal="Аксесуари та комплектуючі"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
+              >
+                <span>Уточнити наявність</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-slate-500 hover:text-[#0F172A] transition-colors"
+              >
+                Instagram ↗
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ЧОМУ ОБИРАЮТЬ HYDRONOM (ПЕРЕВАГИ) ==================== -->
+    <section id="advantages" class="py-16 md:py-24 bg-[#F8FAFC] border-y border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12">
+          <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#0284C7] mb-2">Наші переваги</span>
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
+            Чому клієнти та дизайнери обирають Hydronom
+          </h2>
+          <p class="text-slate-600 mt-3 text-base sm:text-lg">
+            Поєднуємо естетику сучасних рішень із технічною надійністю та сервісом, який економить ваш час під час ремонту.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Блок 1 -->
+          <div class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-[#0F172A]">Офіційна гарантія та перевірені бренди</h3>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              Працюємо лише з сертифікованою продукцією європейських та перевірених виробників із повною гарантійною підтримкою.
+            </p>
+          </div>
+
+          <!-- Блок 2 -->
+          <div class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-[#0F172A]">Підбір під ваш проєкт і бюджет</h3>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              Допоможемо узгодити приховані елементи, змішувачі та кераміку в єдиному кольорі й стилі без переплат.
+            </p>
+          </div>
+
+          <!-- Блок 3 -->
+          <div class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-[#0F172A]">Зручне розташування в Чернівцях</h3>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              Завітайте до нашого магазину на вул. Шухевича, 7, щоб оцінити фактуру, відтінки та якість матеріалів наживо.
+            </p>
+          </div>
+
+          <!-- Блок 4 -->
+          <div class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-[#0F172A]">Швидке замовлення в Instagram або телефоном</h3>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              Напишіть у Direct @hydronom.shop або зателефонуйте — оперативно перевіримо наявність та оформимо замовлення.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. СОЦІАЛЬНИЙ ДОКАЗ ТА INSTAGRAM ==================== -->
+    <section id="reviews" class="py-16 md:py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+          <!-- Блок Google Maps 5.0 -->
+          <div class="lg:col-span-7 rounded-3xl bg-[#F8FAFC] border border-slate-200/80 p-7 sm:p-9 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+                <div class="flex items-center gap-4">
+                  <div class="flex items-center justify-center w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-sm font-display text-2xl font-extrabold text-[#0F172A]">
+                    5.0
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1 text-amber-400 mb-1" aria-label="Оцінка 5 з 5">
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0F172A]">Найвища оцінка на Google Картах</h2>
+                  </div>
+                </div>
+                <a
+                  href="https://maps.app.goo.gl/qieWqozALbnFHHBKA"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm font-semibold text-[#0284C7] hover:text-[#0369A1] inline-flex items-center gap-1"
+                >
+                  <span>Всі відгуки на Google Maps</span>
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+              </div>
+
+              <!-- Картки вражень клієнтів (демо-приклади) -->
+              <div class="grid sm:grid-cols-2 gap-4 mt-6">
+                <div class="rounded-2xl bg-white border border-slate-200/70 p-5">
+                  <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5">
+                    <span class="font-semibold text-[#0F172A]">Комплектація санвузла</span>
+                    <span class="text-amber-400">★★★★★</span>
+                  </div>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    «Допомогли підібрати інсталяцію, чорну душову систему та тумбу з умивальником в один тон. Дуже фахова консультація без нав'язування зайвого.»
+                  </p>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200/70 p-5">
+                  <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5">
+                    <span class="font-semibold text-[#0F172A]">Швидкий підбір і сервіс</span>
+                    <span class="text-amber-400">★★★★★</span>
+                  </div>
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    «Зручно, що можна спершу написати в Instagram і дізнатися ціни, а потім заїхати на Шухевича, 7 і подивитись все наживо.»
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-400 mt-5">
+              * Перевірити актуальні відгуки покупців ви завжди можете у профілі Hydronom на Google Картах.
+            </p>
+          </div>
+
+          <!-- Блок Instagram CTA -->
+          <div class="lg:col-span-5 rounded-3xl bg-[#0F172A] text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+            <div class="pointer-events-none absolute -bottom-20 -right-20 w-64 h-64 rounded-full bg-[#0284C7]/30 blur-3xl"></div>
+
+            <div class="relative space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-sky-300 text-xs font-semibold tracking-wide">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+                <span>@hydronom.shop</span>
+              </div>
+
+              <h3 class="font-display text-2xl sm:text-3xl font-bold leading-snug">
+                Новинки, живі відеоогляди та актуальні ціни — у нашому Instagram
+              </h3>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Підписуйтеся на <strong class="text-white">@hydronom.shop</strong>, щоб першими бачити свіжі надходження змішувачів, меблів та ідей для сучасного ремонту. Надсилайте фото проєкту в Direct для швидкого прорахунку!
+              </p>
+            </div>
+
+            <div class="relative mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <a
+                href="https://www.instagram.com/hydronom.shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-sm transition-colors"
+              >
+                <span>Підписатися на @hydronom.shop</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. КОНТАКТИ ТА КАРТА ==================== -->
+    <section id="contacts" class="py-16 md:py-24 bg-[#F8FAFC] border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12">
+          <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#0284C7] mb-2">Контакти</span>
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
+            Завітайте до Hydronom у Чернівцях
+          </h2>
+          <p class="text-slate-600 mt-3 text-base sm:text-lg">
+            Приїжджайте за адресою або залиште контакт — ми підготуємо добірку сантехніки під ваш запит.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Ліва колонка: Контактні дані + Форма зворотного зв'язку -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- Інфо-картка -->
+            <div class="rounded-2xl bg-white border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-5">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Адреса магазину</p>
+                  <p class="text-base font-semibold text-[#0F172A] mt-0.5">м. Чернівці, вул. Шухевича, 7</p>
+                  <p class="text-sm text-slate-500">Чернівецька область, 58000</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Телефон</p>
+                  <a href="tel:+380665055956" class="inline-block text-lg font-bold text-[#0F172A] hover:text-[#0284C7] transition-colors mt-0.5">
+                    066 505 5956
+                  </a>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Графік роботи</p>
+                  <p class="text-sm font-medium text-[#0F172A] mt-0.5">Пн–Сб: 09:00–18:00</p>
+                  <p class="text-sm text-slate-500">Нд: вихідний</p>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <a
+                  href="https://maps.app.goo.gl/qieWqozALbnFHHBKA"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-[#0284C7] text-white font-semibold text-sm transition-colors"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  <span>Прокласти маршрут у Google Maps</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Форма зворотного зв'язку -->
+            <div class="rounded-2xl bg-white border border-slate-200/80 p-6 sm:p-7 shadow-sm">
+              <h3 class="font-display text-lg font-bold text-[#0F172A]">
+                Залиште номер — ми підберемо сантехніку під ваш запит
+              </h3>
+              <p class="text-sm text-slate-500 mt-1">Передзвонимо найближчим часом у робочі години.</p>
+
+              <form id="contact-form" class="mt-5 space-y-3.5" novalidate>
+                <div>
+                  <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Ваше ім'я</label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Наприклад, Олександр"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100 transition-all"
+                  />
+                </div>
+                <div>
+                  <label for="contact-phone" class="block text-xs font-semibold text-slate-700 mb-1.5">Номер телефону</label>
+                  <input
+                    id="contact-phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    placeholder="+38 (066) 000 00 00"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100 transition-all"
+                  />
+                </div>
+                <div>
+                  <label for="contact-comment" class="block text-xs font-semibold text-slate-700 mb-1.5">Що вас цікавить? <span class="text-slate-400 font-normal">(необов'язково)</span></label>
+                  <input
+                    id="contact-comment"
+                    name="comment"
+                    type="text"
+                    placeholder="Змішувач, інсталяція, підбір у ванну..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100 transition-all"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full py-3 px-5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-sm transition-colors shadow-sm"
+                >
+                  Надіслати запит
+                </button>
+
+                <div id="contact-form-status" class="hidden rounded-xl p-3 text-xs font-medium" role="status"></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Права колонка: Вбудована карта Чернівців -->
+          <div class="lg:col-span-7 h-full">
+            <div class="rounded-3xl bg-white border border-slate-200/80 p-2.5 shadow-sm h-full min-h-[420px] lg:min-h-[600px] flex flex-col">
+              <div class="relative flex-1 rounded-2xl overflow-hidden bg-slate-100">
+                <iframe
+                  title="Карта розташування магазину Hydronom у Чернівцях, вул. Шухевича, 7"
+                  src="https://maps.google.com/maps?q=%D0%B2%D1%83%D0%BB.%20%D0%A8%D1%83%D1%85%D0%B5%D0%B2%D0%B8%D1%87%D0%B0,%207,%20%D0%A7%D0%B5%D1%80%D0%BD%D1%96%D0%B2%D1%86%D1%96&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  class="w-full h-full min-h-[400px] lg:min-h-[580px] border-0"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 7. FOOTER ==================== -->
+  <footer class="bg-[#0F172A] text-slate-300 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-800">
+        <!-- Бренд -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0284C7] text-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </span>
+            <span class="font-display font-bold text-lg text-white">Hydronom</span>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Сучасна сантехніка та стильні рішення для ванної кімнати у Чернівцях.
+          </p>
+        </div>
+
+        <!-- Навігація -->
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Навігація</p>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#catalog" class="hover:text-white transition-colors">Каталог</a></li>
+            <li><a href="#advantages" class="hover:text-white transition-colors">Переваги</a></li>
+            <li><a href="#reviews" class="hover:text-white transition-colors">Відгуки</a></li>
+            <li><a href="#contacts" class="hover:text-white transition-colors">Контакти</a></li>
+          </ul>
+        </div>
+
+        <!-- Контакти -->
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Контакти</p>
+          <ul class="space-y-2 text-sm">
+            <li>вул. Шухевича, 7, м. Чернівці, 58000</li>
+            <li>
+              <a href="tel:+380665055956" class="text-white font-semibold hover:text-sky-400 transition-colors">
+                +38 (066) 505 59 56
+              </a>
+            </li>
+            <li class="text-slate-400">Пн–Сб: 09:00–18:00</li>
+          </ul>
+        </div>
+
+        <!-- Соцмережі та карта -->
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Онлайн</p>
+          <div class="flex flex-col gap-2.5 text-sm">
+            <a
+              href="https://www.instagram.com/hydronom.shop"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 hover:text-white transition-colors"
+            >
+              <span>Instagram: @hydronom.shop</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="https://maps.app.goo.gl/qieWqozALbnFHHBKA"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 hover:text-white transition-colors"
+            >
+              <span>Google Maps (5.0 ★)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>© 2026 Hydronom. Всі права захищено.</p>
+        <p>Магазин сантехніки · Чернівці</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== МОДАЛЬНЕ ВІКНО КОНСУЛЬТАЦІЇ ==================== -->
+  <div
+    id="consultation-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="modal-enter relative w-full max-w-md rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-2xl">
+      <!-- Кнопка закриття -->
+      <button
+        id="modal-close-btn"
+        type="button"
+        aria-label="Закрити вікно"
+        class="absolute top-4 right-4 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="mb-5">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-[#0284C7] mb-1">Консультація Hydronom</span>
+        <h3 id="modal-title" class="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">
+          Отримати консультацію
+        </h3>
+        <p class="text-sm text-slate-500 mt-1">
+          Залиште контактний номер — підкажемо наявність, ціни та допоможемо з підбором.
+        </p>
+      </div>
+
+      <form id="modal-form" class="space-y-4" novalidate>
+        <div>
+          <label for="modal-category" class="block text-xs font-semibold text-slate-700 mb-1.5">Категорія або запит</label>
+          <input
+            id="modal-category"
+            name="category"
+            type="text"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100 transition-all"
+          />
+        </div>
+        <div>
+          <label for="modal-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Ваше ім'я</label>
+          <input
+            id="modal-name"
+            name="name"
+            type="text"
+            required
+            placeholder="Як до вас звертатися?"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100 transition-all"
+          />
+        </div>
+        <div>
+          <label for="modal-phone" class="block text-xs font-semibold text-slate-700 mb-1.5">Номер телефону</label>
+          <input
+            id="modal-phone"
+            name="phone"
+            type="tel"
+            required
+            placeholder="+38 (066) 000 00 00"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100 transition-all"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-sm transition-colors shadow-sm"
+        >
+          Чекаю на дзвінок
+        </button>
+
+        <div id="modal-form-status" class="hidden rounded-xl p-3 text-xs font-medium" role="status"></div>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Або зателефонуйте зараз:</span>
+        <a href="tel:+380665055956" class="font-semibold text-[#0F172A] hover:text-[#0284C7]">+38 (066) 505 59 56</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VANILLA JS ==================== -->
+  <script>
+    (function () {
+      // 1. Мобільне меню
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      function toggleMobileMenu(forceClose = false) {
+        const isCurrentlyOpen = !mobileMenu.classList.contains('hidden');
+        const shouldOpen = forceClose ? false : !isCurrentlyOpen;
+
+        mobileMenu.classList.toggle('hidden', !shouldOpen);
+        iconOpen.classList.toggle('hidden', shouldOpen);
+        iconClose.classList.toggle('hidden', !shouldOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', String(shouldOpen));
+      }
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+      }
+
+      mobileLinks.forEach((link) => {
+        link.addEventListener('click', () => toggleMobileMenu(true));
+      });
+
+      // 2. Модальне вікно консультації
+      const modal = document.getElementById('consultation-modal');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalCategoryInput = document.getElementById('modal-category');
+      const modalNameInput = document.getElementById('modal-name');
+      const modalForm = document.getElementById('modal-form');
+      const modalStatus = document.getElementById('modal-form-status');
+      const openModalTriggers = document.querySelectorAll('[data-open-modal]');
+
+      function openModal(topic) {
+        if (!modal) return;
+        modalCategoryInput.value = topic || 'Загальна консультація';
+        modalStatus.classList.add('hidden');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        setTimeout(() => modalNameInput && modalNameInput.focus(), 50);
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      openModalTriggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topic = btn.getAttribute('data-open-modal');
+          openModal(topic);
+        });
+      });
+
+      if (modalCloseBtn) {
+        modalCloseBtn.addEventListener('click', closeModal);
+      }
+
+      if (modal) {
+        modal.addEventListener('click', (event) => {
+          if (event.target === modal) {
+            closeModal();
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      // 3. Обробка форм (демо-відправка без перезавантаження сторінки)
+      function attachFormHandler(formEl, statusEl, onSuccessExtra) {
+        if (!formEl || !statusEl) return;
+
+        formEl.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const nameInput = formEl.querySelector('input[name="name"]');
+          const phoneInput = formEl.querySelector('input[name="phone"]');
+
+          const nameVal = nameInput ? nameInput.value.trim() : '';
+          const phoneVal = phoneInput ? phoneInput.value.trim() : '';
+
+          if (!nameVal || phoneVal.replace(/\D/g, '').length < 9) {
+            statusEl.textContent = 'Будь ласка, вкажіть коректне ім’я та номер телефону.';
+            statusEl.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+            return;
+          }
+
+          statusEl.textContent = `Дякуємо, ${nameVal}! Запит прийнято. Менеджер Hydronom зателефонує вам найближчим часом.`;
+          statusEl.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          formEl.reset();
+
+          if (typeof onSuccessExtra === 'function') {
+            onSuccessExtra();
+          }
+        });
+      }
+
+      attachFormHandler(document.getElementById('contact-form'), document.getElementById('contact-form-status'));
+      attachFormHandler(modalForm, modalStatus, () => {
+        setTimeout(closeModal, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>
