@@ -1051,7 +1051,7 @@
           <div id="co-step2-card" class="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <span id="co-step2-badge" class="w-6 h-6 rounded-full bg-[#ECEBEB] text-[#737B75] text-xs font-semibold flex items-center justify-center">2</span>
+                <span id="co-step2-badge" class="w-6 h-6 rounded-full bg-[#292E2B] text-white text-xs font-semibold flex items-center justify-center">2</span>
                 <h4 class="font-display font-medium text-base text-[#292E2B]">Доставка <span class="text-[#7F9083]">*</span></h4>
               </div>
               <button id="co-step2-edit" type="button" class="hidden text-xs font-medium text-[#7F9083] hover:text-[#292E2B]">
@@ -1061,7 +1061,7 @@
 
             <div id="co-step2-summary" class="hidden text-sm text-[#737B75] pl-8"></div>
 
-            <div id="co-step2-body" class="hidden space-y-4 pt-1">
+            <div id="co-step2-body" class="space-y-4 pt-1">
               <!-- Варіант А: Нова Пошта -->
               <div id="co-np-box" class="rounded-[6px] border border-[#292E2B] p-4 space-y-3.5">
                 <label class="flex items-start gap-3 cursor-pointer">
@@ -1072,7 +1072,7 @@
                   </span>
                 </label>
 
-                <div id="co-np-fields" class="pl-6 space-y-3 pt-1">
+                <div id="co-np-fields" class="pl-6 space-y-3.5 pt-1">
                   <div>
                     <p class="text-xs text-[#737B75] mb-2">Умови доставки</p>
                     <div class="flex flex-wrap gap-4 text-sm">
@@ -1091,16 +1091,23 @@
                     </div>
                   </div>
 
-                  <div>
+                  <!-- Живий пошук населеного пункту Нової Пошти -->
+                  <div class="relative">
                     <label for="co-city" class="block text-xs text-[#737B75] mb-1">Населений пункт <span class="text-[#7F9083]">*</span></label>
                     <input
                       id="co-city"
                       type="text"
-                      placeholder="Вкажіть населений пункт"
-                      value="Чернівці"
+                      autocomplete="off"
+                      placeholder="Почніть вводити місто або село..."
+                      value="м. Чернівці, Чернівецька обл."
                       class="w-full px-3.5 py-2.5 rounded-[6px] bg-[#FFFFFF] border border-[#ECEBEB] text-sm text-[#292E2B] placeholder:text-[#737B75] focus:outline-none focus:border-[#292E2B]"
                     />
-                    <div class="flex flex-wrap gap-2 mt-2">
+                    <div
+                      id="co-city-dropdown"
+                      class="hidden absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-[6px] bg-[#FFFFFF] border border-[#292E2B]/30 shadow-lg divide-y divide-[#ECEBEB] text-sm"
+                    ></div>
+
+                    <div class="flex flex-wrap gap-2.5 mt-2">
                       <button type="button" data-quick-city="Чернівці" class="text-xs text-[#737B75] hover:text-[#292E2B] underline decoration-[#ECEBEB] hover:decoration-[#292E2B]">Чернівці</button>
                       <button type="button" data-quick-city="Київ" class="text-xs text-[#737B75] hover:text-[#292E2B] underline decoration-[#ECEBEB] hover:decoration-[#292E2B]">Київ</button>
                       <button type="button" data-quick-city="Львів" class="text-xs text-[#737B75] hover:text-[#292E2B] underline decoration-[#ECEBEB] hover:decoration-[#292E2B]">Львів</button>
@@ -1110,14 +1117,30 @@
                     </div>
                   </div>
 
-                  <div>
-                    <label id="co-branch-label" for="co-branch" class="block text-xs text-[#737B75] mb-1">Номер відділення <span class="text-[#7F9083]">*</span></label>
-                    <input
-                      id="co-branch"
-                      type="text"
-                      placeholder="Наприклад: Відділення №1"
-                      class="w-full px-3.5 py-2.5 rounded-[6px] bg-[#FFFFFF] border border-[#ECEBEB] text-sm text-[#292E2B] placeholder:text-[#737B75] focus:outline-none focus:border-[#292E2B]"
-                    />
+                  <!-- Живий вибір відділення / поштомату Нової Пошти -->
+                  <div class="relative">
+                    <label id="co-branch-label" for="co-branch" class="block text-xs text-[#737B75] mb-1">Відділення Нової Пошти <span class="text-[#7F9083]">*</span></label>
+                    <div class="relative">
+                      <input
+                        id="co-branch"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Оберіть зі списку або введіть номер / вулицю..."
+                        class="w-full pl-3.5 pr-9 py-2.5 rounded-[6px] bg-[#FFFFFF] border border-[#ECEBEB] text-sm text-[#292E2B] placeholder:text-[#737B75] focus:outline-none focus:border-[#292E2B]"
+                      />
+                      <button
+                        id="co-branch-toggle-btn"
+                        type="button"
+                        aria-label="Показати список відділень"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-[#737B75] hover:text-[#292E2B]"
+                      >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                    </div>
+                    <div
+                      id="co-branch-dropdown"
+                      class="hidden absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-[6px] bg-[#FFFFFF] border border-[#292E2B]/30 shadow-lg divide-y divide-[#ECEBEB] text-xs sm:text-sm"
+                    ></div>
                   </div>
                 </div>
               </div>
@@ -1147,28 +1170,78 @@
           <!-- КРОК 3: Оплата -->
           <div id="co-step3-card" class="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-2.5">
-              <span id="co-step3-badge" class="w-6 h-6 rounded-full bg-[#ECEBEB] text-[#737B75] text-xs font-semibold flex items-center justify-center">3</span>
+              <span id="co-step3-badge" class="w-6 h-6 rounded-full bg-[#292E2B] text-white text-xs font-semibold flex items-center justify-center">3</span>
               <h4 class="font-display font-medium text-base text-[#292E2B]">Оплата <span class="text-[#7F9083]">*</span></h4>
             </div>
 
-            <div id="co-step3-body" class="hidden space-y-3 pt-1">
-              <label id="co-pay-cod-box" class="flex items-start gap-3 p-4 rounded-[6px] border border-[#ECEBEB] cursor-pointer transition-colors">
-                <input type="radio" name="co-payment-method" value="cod" class="mt-1 accent-[#292E2B]" />
+            <div id="co-step3-body" class="space-y-3 pt-1">
+              <label id="co-pay-cod-box" class="flex items-start gap-3 p-4 rounded-[6px] border border-[#292E2B] bg-[#F7F8F6]/60 cursor-pointer transition-colors">
+                <input type="radio" name="co-payment-method" value="cod" checked class="mt-1 accent-[#292E2B]" />
                 <span class="flex-1">
                   <span class="block text-sm font-medium text-[#292E2B]">Післяплата (накладений платіж)</span>
                   <span class="block text-xs text-[#737B75] mt-0.5">20 ₴ + 2% комісія за переказ коштів при отриманні</span>
                 </span>
               </label>
 
-              <label id="co-pay-iban-box" class="flex items-start gap-3 p-4 rounded-[6px] border border-[#292E2B] bg-[#F7F8F6]/60 cursor-pointer transition-colors">
-                <input type="radio" name="co-payment-method" value="iban" checked class="mt-1 accent-[#292E2B]" />
-                <span class="flex-1">
-                  <span class="block text-sm font-medium text-[#292E2B]">Оплата за реквізитами (IBAN)</span>
-                  <span class="block text-xs text-[#737B75] mt-0.5">
-                    Без комісії післяплати. Після підтвердження згоди ви одразу отримаєте IBAN рахунок власника та сформоване призначення платежу.
+              <div id="co-pay-iban-box" class="rounded-[6px] border border-[#ECEBEB] transition-colors overflow-hidden">
+                <label class="flex items-start gap-3 p-4 cursor-pointer">
+                  <input type="radio" name="co-payment-method" value="iban" class="mt-1 accent-[#292E2B]" />
+                  <span class="flex-1">
+                    <span class="block text-sm font-medium text-[#292E2B]">Оплата за реквізитами (IBAN)</span>
+                    <span class="block text-xs text-[#737B75] mt-0.5">
+                      Офіційний рахунок ФОП без комісії післяплати
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+
+                <!-- Миттєвий показ реквізитів IBAN одразу при виборі -->
+                <div id="co-inline-iban-panel" class="hidden border-t border-[#7F9083]/40 bg-[#F7F8F6] p-4 space-y-3 text-xs sm:text-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium tracking-[0.06em] text-[#7F9083]">РЕКВІЗИТИ ВЛАСНИКА ДЛЯ ОПЛАТИ</span>
+                    <span id="co-inline-iban-sum" class="font-semibold text-[#292E2B]">0 грн</span>
+                  </div>
+
+                  <div class="rounded-[6px] bg-[#FFFFFF] border border-[#ECEBEB] p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-[#737B75]">Отримувач</p>
+                      <p id="co-inline-recipient" class="font-medium text-[#292E2B] break-words"></p>
+                    </div>
+                    <button type="button" id="co-copy-recipient" class="px-2.5 py-1 rounded-[4px] bg-[#F7F8F6] hover:bg-[#ECEBEB] border border-[#ECEBEB] text-xs font-medium text-[#292E2B] shrink-0">
+                      Копіювати
+                    </button>
+                  </div>
+
+                  <div class="rounded-[6px] bg-[#FFFFFF] border border-[#ECEBEB] p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-[#737B75]">Код отримувача (ЄДРПОУ / ІПН)</p>
+                      <p id="co-inline-edrpou" class="font-medium font-mono text-[#292E2B]"></p>
+                    </div>
+                    <button type="button" id="co-copy-edrpou" class="px-2.5 py-1 rounded-[4px] bg-[#F7F8F6] hover:bg-[#ECEBEB] border border-[#ECEBEB] text-xs font-medium text-[#292E2B] shrink-0">
+                      Копіювати
+                    </button>
+                  </div>
+
+                  <div class="rounded-[6px] bg-[#FFFFFF] border border-[#ECEBEB] p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p id="co-inline-bank" class="text-[11px] text-[#737B75]">Рахунок IBAN</p>
+                      <p id="co-inline-iban" class="font-semibold font-mono text-[#292E2B] break-all"></p>
+                    </div>
+                    <button type="button" id="co-copy-iban" class="px-3 py-1.5 rounded-[4px] bg-[#292E2B] text-white text-xs font-medium shrink-0">
+                      Копіювати IBAN
+                    </button>
+                  </div>
+
+                  <div class="rounded-[6px] bg-[#7F9083]/15 border border-[#7F9083]/40 p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-[#737B75]">Призначення платежу</p>
+                      <p id="co-inline-purpose" class="font-semibold text-[#292E2B]">Оплата за товар</p>
+                    </div>
+                    <button type="button" id="co-copy-purpose" class="px-3 py-1.5 rounded-[4px] bg-[#7F9083] hover:bg-[#6f8073] text-white text-xs font-medium shrink-0">
+                      Копіювати
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1334,6 +1407,7 @@
         edrpou: '3123456789',
         iban: 'UA213052990000026001234567890',
         bank: 'АТ КБ «ПриватБанк» / Monobank',
+        purpose: 'Оплата за товар',
       };
 
       // 3. Ключ Web3Forms (https://web3forms.com/) для автоматичної доставки на пошту:
@@ -2441,45 +2515,236 @@
         } catch {}
       }
 
-      // ================= ПОКРОКОВЕ ОФОРМЛЕННЯ ЗАМОВЛЕННЯ (1-2-3 + IBAN) =================
+      // ================= ПОКРОКОВЕ ОФОРМЛЕННЯ ЗАМОВЛЕННЯ (НОВА ПОШТА LIVE API + IBAN) =================
       const checkoutModal = document.getElementById('checkout-modal');
       const coFormView = document.getElementById('co-form-view');
       const coSuccessView = document.getElementById('co-success-view');
+      const cityInput = document.getElementById('co-city');
+      const cityDropdown = document.getElementById('co-city-dropdown');
+      const branchInput = document.getElementById('co-branch');
+      const branchDropdown = document.getElementById('co-branch-dropdown');
+      const branchToggleBtn = document.getElementById('co-branch-toggle-btn');
 
       const coState = {
         step1Done: false,
         step2Done: false,
+        cityRef: 'e221d642-391c-11dd-90d9-001a92567626', // м. Чернівці за замовчуванням
+        cityLabel: 'м. Чернівці, Чернівецька обл.',
+        warehousesCache: [],
       };
 
       const isCyrillicName = (val) => /^[А-ЯІЇЄҐа-яіїєґ'’\- ]{2,}$/.test(val.trim());
 
-      function setStepActive(stepNum) {
-        const cards = [1, 2, 3].map((n) => ({
-          n,
-          card: document.getElementById(`co-step${n}-card`),
-          badge: document.getElementById(`co-step${n}-badge`),
-          body: document.getElementById(`co-step${n}-body`),
-          summary: document.getElementById(`co-step${n}-summary`),
-          edit: document.getElementById(`co-step${n}-edit`),
-        }));
+      // Заповнення інлайн-блоку реквізитів IBAN у Кроці 3
+      function populateInlineIban() {
+        document.getElementById('co-inline-recipient').textContent = OWNER_PAYMENT_DETAILS.recipient;
+        document.getElementById('co-inline-edrpou').textContent = OWNER_PAYMENT_DETAILS.edrpou;
+        document.getElementById('co-inline-bank').textContent = `Рахунок IBAN (${OWNER_PAYMENT_DETAILS.bank})`;
+        document.getElementById('co-inline-iban').textContent = OWNER_PAYMENT_DETAILS.iban;
+        document.getElementById('co-inline-purpose').textContent = OWNER_PAYMENT_DETAILS.purpose;
 
-        cards.forEach(({ n, card, badge, body, summary, edit }) => {
-          const isCurrent = n === stepNum;
-          const isDone = (n === 1 && coState.step1Done && !isCurrent) || (n === 2 && coState.step2Done && !isCurrent);
+        const sum = state.cart.reduce((acc, entry) => {
+          const p = findProduct(entry.id);
+          return acc + (p ? p.price * entry.qty : 0);
+        }, 0);
+        document.getElementById('co-inline-iban-sum').textContent = `Сума: ${formatPriceGrn(sum)}`;
+      }
 
-          card.className = `rounded-[8px] bg-[#FFFFFF] border ${
-            isCurrent ? 'border-[#292E2B]' : 'border-[#ECEBEB]'
-          } p-5 sm:p-6 space-y-4`;
+      const bindCopyBtn = (btnId, getValue) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(getValue());
+            showToast('Скопійовано в буфер обміну');
+          } catch {
+            showToast('Виділіть текст для копіювання');
+          }
+        });
+      };
+      bindCopyBtn('co-copy-recipient', () => OWNER_PAYMENT_DETAILS.recipient);
+      bindCopyBtn('co-copy-edrpou', () => OWNER_PAYMENT_DETAILS.edrpou);
+      bindCopyBtn('co-copy-iban', () => OWNER_PAYMENT_DETAILS.iban);
+      bindCopyBtn('co-copy-purpose', () => OWNER_PAYMENT_DETAILS.purpose);
 
-          badge.className = `w-6 h-6 rounded-full ${
-            isCurrent ? 'bg-[#292E2B] text-white' : isDone ? 'bg-[#7F9083] text-white' : 'bg-[#ECEBEB] text-[#737B75]'
-          } text-xs font-semibold flex items-center justify-center`;
+      function syncPaymentUi() {
+        const isIban = document.querySelector('input[name="co-payment-method"]:checked').value === 'iban';
+        document.getElementById('co-inline-iban-panel').classList.toggle('hidden', !isIban);
+        document.getElementById('co-pay-iban-box').className = `rounded-[6px] border ${
+          isIban ? 'border-[#7F9083]' : 'border-[#ECEBEB]'
+        } transition-colors overflow-hidden`;
+        document.getElementById('co-pay-cod-box').className = `flex items-start gap-3 p-4 rounded-[6px] border ${
+          !isIban ? 'border-[#292E2B] bg-[#F7F8F6]/60' : 'border-[#ECEBEB]'
+        } cursor-pointer transition-colors`;
+        document.getElementById('co-agree-label').textContent = isIban
+          ? 'Погоджуюсь з умовами замовлення та оплатою за вказаними реквізитами IBAN.'
+          : 'Погоджуюсь з умовами оформлення замовлення, оплати при отриманні та доставки.';
+        if (isIban) populateInlineIban();
+      }
 
-          if (body) body.classList.toggle('hidden', !isCurrent);
-          if (summary) summary.classList.toggle('hidden', !isDone);
-          if (edit) edit.classList.toggle('hidden', !isDone);
+      // --- Живий API Нової Пошти ---
+      async function callNovaPoshta(modelName, calledMethod, methodProperties) {
+        const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            apiKey: '',
+            modelName,
+            calledMethod,
+            methodProperties,
+          }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error('NP API error');
+        return json.data || [];
+      }
+
+      let cityTimer = null;
+      async function searchNpCities(query) {
+        const q = query.trim();
+        if (q.length < 2) {
+          cityDropdown.classList.add('hidden');
+          return;
+        }
+        try {
+          const data = await callNovaPoshta('Address', 'searchSettlements', {
+            CityName: q,
+            Limit: '20',
+            Page: '1',
+          });
+          const addresses = (data[0] && data[0].Addresses) || [];
+          const withDelivery = addresses.filter((a) => a.DeliveryCity && (a.Warehouses > 0 || a.AddressDeliveryAllowed));
+          if (withDelivery.length === 0) {
+            cityDropdown.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-[#737B75]">Населений пункт не знайдено</div>';
+            cityDropdown.classList.remove('hidden');
+            return;
+          }
+          cityDropdown.innerHTML = withDelivery
+            .map(
+              (a) => `
+            <button type="button" data-city-ref="${escapeHtml(a.DeliveryCity)}" data-city-present="${escapeHtml(a.Present)}" class="w-full text-left px-3.5 py-2.5 hover:bg-[#F7F8F6] text-[#292E2B] flex items-center justify-between gap-2">
+              <span>${escapeHtml(a.Present)}</span>
+              <span class="text-[11px] text-[#737B75] shrink-0">${a.Warehouses} відд.</span>
+            </button>`
+            )
+            .join('');
+          cityDropdown.classList.remove('hidden');
+
+          cityDropdown.querySelectorAll('[data-city-ref]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectNpCity(btn.getAttribute('data-city-ref'), btn.getAttribute('data-city-present'));
+            });
+          });
+        } catch {
+          cityDropdown.classList.add('hidden');
+        }
+      }
+
+      async function selectNpCity(cityRef, presentName) {
+        coState.cityRef = cityRef;
+        coState.cityLabel = presentName;
+        cityInput.value = presentName;
+        cityDropdown.classList.add('hidden');
+        branchInput.value = '';
+        await fetchNpWarehouses('');
+        const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
+        if (subtype !== 'Кур’єром') {
+          renderBranchDropdown(coState.warehousesCache);
+          branchDropdown.classList.remove('hidden');
+        }
+      }
+
+      let branchTimer = null;
+      async function fetchNpWarehouses(findQuery = '') {
+        const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
+        if (subtype === 'Кур’єром' || !coState.cityRef) {
+          branchDropdown.classList.add('hidden');
+          return;
+        }
+        branchDropdown.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-[#737B75]">Завантаження відділень Нової Пошти...</div>';
+        try {
+          const props = {
+            CityRef: coState.cityRef,
+            Limit: '500',
+            Page: '1',
+          };
+          if (findQuery.trim()) props.FindByString = findQuery.trim();
+          const list = await callNovaPoshta('AddressGeneral', 'getWarehouses', props);
+          const filtered = list.filter((w) =>
+            subtype === 'У поштомат' ? w.CategoryOfWarehouse === 'Postomat' : w.CategoryOfWarehouse !== 'Postomat'
+          );
+          coState.warehousesCache = filtered;
+          renderBranchDropdown(filtered);
+        } catch {
+          branchDropdown.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-[#737B75]">Введіть номер відділення вручну</div>';
+        }
+      }
+
+      function renderBranchDropdown(list) {
+        if (!list || list.length === 0) {
+          branchDropdown.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-[#737B75]">Відділень за запитом не знайдено — змініть пошук або введіть вручну</div>';
+          return;
+        }
+        branchDropdown.innerHTML = list
+          .map(
+            (w) => `
+          <button type="button" data-branch-desc="${escapeHtml(w.Description)}" class="w-full text-left px-3.5 py-2.5 hover:bg-[#F7F8F6] text-[#292E2B] leading-snug">
+            ${escapeHtml(w.Description)}
+          </button>`
+          )
+          .join('');
+
+        branchDropdown.querySelectorAll('[data-branch-desc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            branchInput.value = btn.getAttribute('data-branch-desc');
+            branchDropdown.classList.add('hidden');
+            document.getElementById('co-step2-err').classList.add('hidden');
+          });
         });
       }
+
+      cityInput.addEventListener('input', () => {
+        coState.cityRef = '';
+        clearTimeout(cityTimer);
+        cityTimer = setTimeout(() => searchNpCities(cityInput.value), 250);
+      });
+      cityInput.addEventListener('focus', () => {
+        if (cityInput.value.trim().length >= 2) searchNpCities(cityInput.value);
+      });
+
+      branchInput.addEventListener('focus', async () => {
+        const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
+        if (subtype === 'Кур’єром') return;
+        branchDropdown.classList.remove('hidden');
+        await fetchNpWarehouses(branchInput.value);
+      });
+      branchInput.addEventListener('input', () => {
+        const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
+        if (subtype === 'Кур’єром') return;
+        branchDropdown.classList.remove('hidden');
+        clearTimeout(branchTimer);
+        branchTimer = setTimeout(() => fetchNpWarehouses(branchInput.value), 250);
+      });
+      branchToggleBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
+        if (subtype === 'Кур’єром') return;
+        const willOpen = branchDropdown.classList.contains('hidden');
+        if (willOpen) {
+          branchDropdown.classList.remove('hidden');
+          await fetchNpWarehouses('');
+        } else {
+          branchDropdown.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!cityDropdown.contains(e.target) && e.target !== cityInput) cityDropdown.classList.add('hidden');
+        if (!branchDropdown.contains(e.target) && e.target !== branchInput && !branchToggleBtn.contains(e.target)) {
+          branchDropdown.classList.add('hidden');
+        }
+      });
 
       function validateStep1() {
         const phone = document.getElementById('co-phone').value.trim();
@@ -2514,12 +2779,12 @@
           };
         }
         const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
-        const city = document.getElementById('co-city').value.trim();
-        const branch = document.getElementById('co-branch').value.trim();
+        const city = cityInput.value.trim();
+        const branch = branchInput.value.trim();
         return {
           method: 'np',
           valid: city.length >= 2 && branch.length >= 1,
-          label: `Нова Пошта (${subtype}): м. ${city}, ${branch}`,
+          label: `Нова Пошта (${subtype}): ${city}, ${branch}`,
           costLabel: 'за тарифами НП',
         };
       }
@@ -2528,7 +2793,7 @@
         const info = getDeliverySummary();
         const err = document.getElementById('co-step2-err');
         if (!info.valid) {
-          err.textContent = 'Вкажіть населений пункт та номер відділення / поштомату / адресу.';
+          err.textContent = 'Оберіть населений пункт та відділення / поштомат / адресу доставки.';
           err.classList.remove('hidden');
           return false;
         }
@@ -2568,6 +2833,7 @@
         document.getElementById('co-sum-total').textContent = formatPrice(sum);
         const delInfo = getDeliverySummary();
         document.getElementById('co-sum-delivery').textContent = delInfo.costLabel;
+        populateInlineIban();
       }
 
       function openCheckoutModal() {
@@ -2577,10 +2843,11 @@
         coSuccessView.classList.add('hidden');
         document.getElementById('co-submit-err').classList.add('hidden');
         renderCheckoutSummary();
-        setStepActive(coState.step1Done ? (coState.step2Done ? 3 : 2) : 1);
+        syncPaymentUi();
         checkoutModal.classList.remove('hidden');
         checkoutModal.classList.add('flex');
         document.body.classList.add('overflow-hidden');
+        fetchNpWarehouses('');
       }
 
       function closeCheckoutModal() {
@@ -2600,14 +2867,36 @@
       });
 
       document.getElementById('co-step1-next').addEventListener('click', () => {
-        if (validateStep1()) setStepActive(coState.step2Done ? 3 : 2);
+        if (validateStep1()) {
+          document.getElementById('co-step1-body').classList.add('hidden');
+          document.getElementById('co-step1-summary').classList.remove('hidden');
+          document.getElementById('co-step1-edit').classList.remove('hidden');
+          document.getElementById('co-step1-badge').className = 'w-6 h-6 rounded-full bg-[#7F9083] text-white text-xs font-semibold flex items-center justify-center';
+          document.getElementById('co-step2-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
-      document.getElementById('co-step1-edit').addEventListener('click', () => setStepActive(1));
+      document.getElementById('co-step1-edit').addEventListener('click', () => {
+        document.getElementById('co-step1-body').classList.remove('hidden');
+        document.getElementById('co-step1-summary').classList.add('hidden');
+        document.getElementById('co-step1-edit').classList.add('hidden');
+        document.getElementById('co-step1-badge').className = 'w-6 h-6 rounded-full bg-[#292E2B] text-white text-xs font-semibold flex items-center justify-center';
+      });
 
       document.getElementById('co-step2-next').addEventListener('click', () => {
-        if (validateStep2()) setStepActive(3);
+        if (validateStep2()) {
+          document.getElementById('co-step2-body').classList.add('hidden');
+          document.getElementById('co-step2-summary').classList.remove('hidden');
+          document.getElementById('co-step2-edit').classList.remove('hidden');
+          document.getElementById('co-step2-badge').className = 'w-6 h-6 rounded-full bg-[#7F9083] text-white text-xs font-semibold flex items-center justify-center';
+          document.getElementById('co-step3-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
-      document.getElementById('co-step2-edit').addEventListener('click', () => setStepActive(2));
+      document.getElementById('co-step2-edit').addEventListener('click', () => {
+        document.getElementById('co-step2-body').classList.remove('hidden');
+        document.getElementById('co-step2-summary').classList.add('hidden');
+        document.getElementById('co-step2-edit').classList.add('hidden');
+        document.getElementById('co-step2-badge').className = 'w-6 h-6 rounded-full bg-[#292E2B] text-white text-xs font-semibold flex items-center justify-center';
+      });
 
       // Перемикання Нова Пошта / Самовивіз
       document.querySelectorAll('input[name="co-delivery-method"]').forEach((radio) => {
@@ -2626,44 +2915,53 @@
 
       // Підвид доставки НП (відділення / поштомат / кур’єр)
       document.querySelectorAll('input[name="co-np-subtype"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
+        radio.addEventListener('change', async () => {
           const label = document.getElementById('co-branch-label');
-          const input = document.getElementById('co-branch');
+          branchInput.value = '';
           if (radio.value === 'У поштомат') {
-            label.innerHTML = 'Номер поштомату <span class="text-[#7F9083]">*</span>';
-            input.placeholder = 'Наприклад: Поштомат №5412';
+            label.innerHTML = 'Поштомат Нової Пошти <span class="text-[#7F9083]">*</span>';
+            branchInput.placeholder = 'Оберіть поштомат зі списку або введіть номер / вулицю...';
+            branchToggleBtn.classList.remove('hidden');
+            await fetchNpWarehouses('');
           } else if (radio.value === 'Кур’єром') {
             label.innerHTML = 'Вулиця, будинок, квартира <span class="text-[#7F9083]">*</span>';
-            input.placeholder = 'Наприклад: вул. Головна, 25, кв. 10';
+            branchInput.placeholder = 'Наприклад: вул. Головна, 25, кв. 10';
+            branchToggleBtn.classList.add('hidden');
+            branchDropdown.classList.add('hidden');
           } else {
-            label.innerHTML = 'Номер відділення <span class="text-[#7F9083]">*</span>';
-            input.placeholder = 'Наприклад: Відділення №1';
+            label.innerHTML = 'Відділення Нової Пошти <span class="text-[#7F9083]">*</span>';
+            branchInput.placeholder = 'Оберіть відділення зі списку або введіть номер / вулицю...';
+            branchToggleBtn.classList.remove('hidden');
+            await fetchNpWarehouses('');
           }
         });
       });
 
-      // Швидкий вибір міста
+      // Швидкий вибір популярного міста через реальний API Нової Пошти
       document.querySelectorAll('[data-quick-city]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.getElementById('co-city').value = btn.getAttribute('data-quick-city');
-          document.getElementById('co-branch').focus();
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const cityName = btn.getAttribute('data-quick-city');
+          cityInput.value = cityName;
+          try {
+            const data = await callNovaPoshta('Address', 'searchSettlements', {
+              CityName: cityName,
+              Limit: '5',
+              Page: '1',
+            });
+            const first = data[0] && data[0].Addresses && data[0].Addresses[0];
+            if (first && first.DeliveryCity) {
+              await selectNpCity(first.DeliveryCity, first.Present);
+              return;
+            }
+          } catch {}
+          branchInput.focus();
         });
       });
 
-      // Перемикання способу оплати (Післяплата / IBAN)
+      // Перемикання способу оплати (Післяплата / IBAN) — миттєво показує IBAN
       document.querySelectorAll('input[name="co-payment-method"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
-          const isIban = document.querySelector('input[name="co-payment-method"]:checked').value === 'iban';
-          document.getElementById('co-pay-iban-box').className = `flex items-start gap-3 p-4 rounded-[6px] border ${
-            isIban ? 'border-[#292E2B] bg-[#F7F8F6]/60' : 'border-[#ECEBEB]'
-          } cursor-pointer transition-colors`;
-          document.getElementById('co-pay-cod-box').className = `flex items-start gap-3 p-4 rounded-[6px] border ${
-            !isIban ? 'border-[#292E2B] bg-[#F7F8F6]/60' : 'border-[#ECEBEB]'
-          } cursor-pointer transition-colors`;
-          document.getElementById('co-agree-label').textContent = isIban
-            ? 'Погоджуюсь з умовами оформлення замовлення та хочу отримати реквізити IBAN і призначення платежу.'
-            : 'Погоджуюсь з умовами оформлення замовлення, оплати при отриманні та доставки.';
-        });
+        radio.addEventListener('change', syncPaymentUi);
       });
 
       // Акордеон коментаря
@@ -2678,14 +2976,14 @@
       document.getElementById('co-confirm-btn').addEventListener('click', async () => {
         const errEl = document.getElementById('co-submit-err');
         if (!validateStep1()) {
-          setStepActive(1);
+          document.getElementById('co-step1-body').classList.remove('hidden');
           errEl.textContent = 'Заповніть, будь ласка, контактні дані (Крок 1).';
           errEl.classList.remove('hidden');
           return;
         }
         if (!validateStep2()) {
-          setStepActive(2);
-          errEl.textContent = 'Заповніть, будь ласка, спосіб та адресу доставки (Крок 2).';
+          document.getElementById('co-step2-body').classList.remove('hidden');
+          errEl.textContent = 'Оберіть населений пункт та відділення / адресу доставки (Крок 2).';
           errEl.classList.remove('hidden');
           return;
         }
@@ -2710,7 +3008,7 @@
         const isIban = payMethod === 'iban';
         const payText = isIban ? 'Оплата за реквізитами (IBAN)' : 'Післяплата (накладений платіж)';
         const comment = document.getElementById('co-comment').value.trim();
-        const paymentPurpose = `Оплата за товар згідно замовлення №HD-${orderId}, ${fullName}`;
+        const paymentPurpose = OWNER_PAYMENT_DETAILS.purpose;
 
         const itemsLines = [];
         let totalSum = 0;
