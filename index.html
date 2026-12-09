@@ -1327,25 +1327,12 @@
       const formatPrice = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
       const formatPriceGrn = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' грн';
 
-      async function sendOrderEmail(payload) {
-        const res = await fetch(`https://formsubmit.co/ajax/${ORDER_EMAIL}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (data.success === false || data.success === 'false') {
-          throw new Error(data.message || 'Помилка відправки');
-        }
-        return data;
-      }
-
       const buildMailtoHref = (subject, bodyText) =>
         `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+      const openMailDraft = (subject, bodyText) => {
+        window.location.href = buildMailtoHref(subject, bodyText);
+      };
 
       const escapeHtml = (str) =>
         String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1973,14 +1960,12 @@
         }
       });
 
-      // Валідація та відправка форм на пошту
-      function attachForm(formId, statusId, onSubmitAsync) {
+      // Валідація та підготовка відправки форм на пошту
+      function attachForm(formId, statusId, onSuccess) {
         const form = document.getElementById(formId);
         const status = document.getElementById(statusId);
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const defaultBtnText = submitBtn ? submitBtn.textContent : '';
 
-        form.addEventListener('submit', async (e) => {
+        form.addEventListener('submit', (e) => {
           e.preventDefault();
           const name = form.querySelector('input[name="name"]').value.trim();
           const phone = form.querySelector('input[name="phone"]').value.trim();
@@ -1989,68 +1974,32 @@
             status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#ECEBEB] text-[#292E2B] border border-[#737B75]';
             return;
           }
-
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Надсилаємо...';
-          }
-          try {
-            await onSubmitAsync(name, phone, form, status);
-          } finally {
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.textContent = defaultBtnText;
-            }
-          }
+          onSuccess(name, phone, form, status);
         });
       }
 
-      attachForm('contact-form', 'contact-form-status', async (name, phone, form, status) => {
+      attachForm('contact-form', 'contact-form-status', (name, phone, form, status) => {
         const subject = `Зворотний дзвінок Hydronom — ${name}`;
-        try {
-          await sendOrderEmail({
-            _subject: subject,
-            _template: 'basic',
-            _captcha: 'false',
-            'Тип звернення': 'Зворотний дзвінок із секції Контакти',
-            'Ім’я': name,
-            Телефон: phone,
-          });
-          status.textContent = `Дякуємо, ${name}! Запит надіслано менеджеру Hydronom.`;
-          status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#7F9083]/15 text-[#292E2B] border border-[#7F9083]';
-          form.reset();
-        } catch (err) {
-          const href = buildMailtoHref(subject, `Ім’я: ${name}\nТелефон: ${phone}\nЗапит: передзвонити щодо сантехніки Hydronom.`);
-          status.innerHTML = `Не вдалося надіслати автоматично. <a href="${href}" class="underline font-semibold">Надіслати через поштовий клієнт</a> або зателефонуйте +38 (066) 505 59 56.`;
-          status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#ECEBEB] text-[#292E2B] border border-[#737B75]';
-        }
+        const body = `Ім’я: ${name}\n\nТелефон: ${phone}\n\nКоментар: Запит на зворотний дзвінок із сайту Hydronom.`;
+        const href = buildMailtoHref(subject, body);
+        openMailDraft(subject, body);
+        status.innerHTML = `Відкрито лист у поштовому клієнті. Якщо вікно пошти не з’явилось, <a href="${href}" class="underline font-semibold">натисніть тут</a> або зателефонуйте +38 (066) 505 59 56.`;
+        status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#7F9083]/15 text-[#292E2B] border border-[#7F9083]';
+        form.reset();
       });
 
-      attachForm('consult-form', 'consult-status', async (name, phone, form, status) => {
+      attachForm('consult-form', 'consult-status', (name, phone, form, status) => {
         const topic = form.querySelector('input[name="topic"]').value.trim() || 'Підбір сантехніки';
         const subject = `Консультація Hydronom — ${topic}`;
-        try {
-          await sendOrderEmail({
-            _subject: subject,
-            _template: 'basic',
-            _captcha: 'false',
-            'Тип звернення': 'Консультація / підбір під проєкт',
-            Запит: topic,
-            'Ім’я': name,
-            Телефон: phone,
-          });
-          status.textContent = `Дякуємо, ${name}! Запит на підбір надіслано на пошту.`;
-          status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#7F9083]/15 text-[#292E2B] border border-[#7F9083]';
-          form.reset();
-          setTimeout(closeConsultModal, 1800);
-        } catch (err) {
-          const href = buildMailtoHref(subject, `Запит: ${topic}\nІм’я: ${name}\nТелефон: ${phone}`);
-          status.innerHTML = `Не вдалося надіслати автоматично. <a href="${href}" class="underline font-semibold">Надіслати на пошту вручну</a>.`;
-          status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#ECEBEB] text-[#292E2B] border border-[#737B75]';
-        }
+        const body = `Запит: ${topic}\n\nІм’я: ${name}\n\nТелефон: ${phone}`;
+        const href = buildMailtoHref(subject, body);
+        openMailDraft(subject, body);
+        status.innerHTML = `Відкрито лист для консультації. Якщо пошта не відкрилась, <a href="${href}" class="underline font-semibold">надішліть вручну</a>.`;
+        status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#7F9083]/15 text-[#292E2B] border border-[#7F9083]';
+        form.reset();
       });
 
-      attachForm('checkout-form', 'checkout-status', async (name, phone, form, status) => {
+      attachForm('checkout-form', 'checkout-status', (name, phone, form) => {
         const orderId = Math.floor(1000 + Math.random() * 9000);
         const delivery = form.querySelector('select[name="delivery"]').value;
         const address = form.querySelector('input[name="address"]').value.trim();
@@ -2076,46 +2025,51 @@
           itemsLines.join('\n'),
           `Орієнтовна сума: ${formatPriceGrn(totalSum)}`,
           '',
-          `Ім'я: ${name}`,
+          `Ім’я: ${name}`,
+          '',
           `Телефон: ${phone}`,
+          '',
           `Коментар: ${fullComment}`,
         ].join('\n');
 
-        try {
-          await sendOrderEmail({
-            _subject: subject,
-            _template: 'basic',
-            _captcha: 'false',
-            Замовлення: itemsLines.join('\n'),
-            'Орієнтовна сума': formatPriceGrn(totalSum),
-            'Ім’я': name,
-            Телефон: phone,
-            Коментар: fullComment,
-          });
+        const mailHref = buildMailtoHref(subject, plainSummary);
+        openMailDraft(subject, plainSummary);
 
-          state.cart = [];
-          saveState();
-          updateBadges();
-          form.reset();
-          renderCart();
+        state.cart = [];
+        saveState();
+        updateBadges();
+        form.reset();
+        renderCart();
 
-          const wrap = document.getElementById('cart-items-wrap');
-          wrap.innerHTML = `
-            <div class="rounded-[8px] bg-[#F7F8F6] border border-[#7F9083] p-5 space-y-3 text-left">
-              <div class="flex items-center gap-2 text-sm font-medium text-[#292E2B]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#7F9083]"></span>
-                <span>Замовлення #HD-${orderId} надіслано</span>
-              </div>
-              <p class="text-xs text-[#737B75] leading-relaxed">
-                Дякуємо, ${escapeHtml(name)}! Заявка відправлена менеджеру на пошту. Найближчим часом зателефонуємо на <strong>${escapeHtml(phone)}</strong> для підтвердження наявності та доставки.
-              </p>
-              <pre class="whitespace-pre-wrap font-sans text-xs text-[#292E2B] bg-[#FFFFFF] border border-[#ECEBEB] rounded-[6px] p-3 leading-relaxed">${escapeHtml(plainSummary)}</pre>
-            </div>`;
-        } catch (err) {
-          const href = buildMailtoHref(subject, plainSummary);
-          status.innerHTML = `Помилка автоматичної відправки. <a href="${href}" class="underline font-semibold">Надіслати замовлення поштою</a> або зателефонуйте +38 (066) 505 59 56.`;
-          status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#ECEBEB] text-[#292E2B] border border-[#737B75]';
-        }
+        const wrap = document.getElementById('cart-items-wrap');
+        wrap.innerHTML = `
+          <div class="rounded-[8px] bg-[#F7F8F6] border border-[#7F9083] p-5 space-y-3 text-left">
+            <div class="flex items-center gap-2 text-sm font-medium text-[#292E2B]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#7F9083]"></span>
+              <span>Замовлення #HD-${orderId} сформовано</span>
+            </div>
+            <p class="text-xs text-[#737B75] leading-relaxed">
+              Має відкритися ваш поштовий клієнт із готовим листом на <strong>${ORDER_EMAIL}</strong>. Якщо пошта не відкрилась автоматично, натисніть кнопку нижче або скопіюйте текст і надішліть нам у Instagram <strong>@hydronom.shop</strong>.
+            </p>
+            <pre class="whitespace-pre-wrap font-sans text-xs text-[#292E2B] bg-[#FFFFFF] border border-[#ECEBEB] rounded-[6px] p-3 leading-relaxed">${escapeHtml(plainSummary)}</pre>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="${mailHref}" class="px-4 py-2 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-xs font-medium transition-colors">
+                Відкрити в пошті
+              </a>
+              <button type="button" id="copy-order-btn" class="px-4 py-2 rounded-[6px] border border-[#292E2B] text-[#292E2B] hover:bg-[#FFFFFF] text-xs font-medium transition-colors">
+                Скопіювати текст
+              </button>
+            </div>
+          </div>`;
+
+        document.getElementById('copy-order-btn').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(plainSummary);
+            showToast('Текст замовлення скопійовано');
+          } catch {
+            showToast('Виділіть і скопіюйте текст вище');
+          }
+        });
       });
 
       // Ініціалізація
