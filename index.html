@@ -182,6 +182,14 @@
               </div>
 
               <div class="flex items-start gap-3 pt-3 border-t border-[#ECEBEB]">
+                <svg class="w-5 h-5 text-[#7F9083] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <div>
+                  <p class="text-xs text-[#737B75]">Електронна пошта</p>
+                  <a href="mailto:hydronom@hydronom.shop" class="text-sm font-medium text-[#292E2B] hover:text-[#7F9083] break-all">hydronom@hydronom.shop</a>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 pt-3 border-t border-[#ECEBEB]">
                 <svg class="w-5 h-5 text-[#7F9083] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 <div>
                   <p class="text-xs text-[#737B75]">Instagram та адреса</p>
@@ -687,6 +695,12 @@
                   </a>
                 </div>
                 <div>
+                  <p class="text-xs text-[#737B75]">Електронна пошта</p>
+                  <a href="mailto:hydronom@hydronom.shop" class="font-medium text-[#292E2B] hover:text-[#7F9083] transition-colors mt-0.5 inline-block break-all">
+                    hydronom@hydronom.shop
+                  </a>
+                </div>
+                <div>
                   <p class="text-xs text-[#737B75]">Графік роботи</p>
                   <p class="font-medium text-[#292E2B] mt-0.5">Пн–Сб: 09:00–18:00</p>
                 </div>
@@ -781,6 +795,7 @@
           <ul class="space-y-2 text-sm text-[#292E2B]">
             <li>м. Чернівці, вул. Шухевича, 7</li>
             <li><a href="tel:+380665055956" class="font-semibold hover:text-[#7F9083]">+38 (066) 505 59 56</a></li>
+            <li><a href="mailto:hydronom@hydronom.shop" class="hover:text-[#7F9083] break-all">hydronom@hydronom.shop</a></li>
             <li class="text-[#737B75]">Пн–Сб: 09:00–18:00</li>
           </ul>
         </div>
@@ -1225,6 +1240,7 @@
                     <div class="min-w-0">
                       <p id="co-inline-bank" class="text-[11px] text-[#737B75]">Рахунок IBAN</p>
                       <p id="co-inline-iban" class="font-semibold font-mono text-[#292E2B] break-all"></p>
+                      <p id="co-inline-mfo" class="text-[11px] text-[#737B75] mt-0.5"></p>
                     </div>
                     <button type="button" id="co-copy-iban" class="px-3 py-1.5 rounded-[4px] bg-[#292E2B] text-white text-xs font-medium shrink-0">
                       Копіювати IBAN
@@ -1403,16 +1419,18 @@
 
       // 2. Реквізити власника для оплати за IBAN (замінити на реальні дані ФОП клієнта):
       const OWNER_PAYMENT_DETAILS = {
-        recipient: 'ФОП Власник Магазину Hydronom',
-        edrpou: '3123456789',
-        iban: 'UA213052990000026001234567890',
-        bank: 'АТ КБ «ПриватБанк» / Monobank',
+        recipient: 'ШЕВЧЕНКО МАРІНА ВАСИЛІВНА',
+        edrpou: '3017400907',
+        iban: 'UA233563340000026005500126937',
+        bank: 'Філія ЧЕРНІВЕЦЬКЕ ОУ АТ "ОЩАДБАНК"',
+        mfo: '356334',
         purpose: 'Оплата за товар',
       };
 
       // 3. Ключ Web3Forms (https://web3forms.com/) для автоматичної доставки на пошту:
       const WEB3FORMS_ACCESS_KEY = '';
-      const ORDER_EMAIL = 'a.fivko@gmail.com';
+      // Пошта магазину, куди приходять замовлення:
+      const ORDER_EMAIL = 'hydronom@hydronom.shop';
       // =========================================================
 
       let PRODUCTS = [
@@ -2540,6 +2558,7 @@
         document.getElementById('co-inline-recipient').textContent = OWNER_PAYMENT_DETAILS.recipient;
         document.getElementById('co-inline-edrpou').textContent = OWNER_PAYMENT_DETAILS.edrpou;
         document.getElementById('co-inline-bank').textContent = `Рахунок IBAN (${OWNER_PAYMENT_DETAILS.bank})`;
+        document.getElementById('co-inline-mfo').textContent = OWNER_PAYMENT_DETAILS.mfo ? `МФО банку: ${OWNER_PAYMENT_DETAILS.mfo}` : '';
         document.getElementById('co-inline-iban').textContent = OWNER_PAYMENT_DETAILS.iban;
         document.getElementById('co-inline-purpose').textContent = OWNER_PAYMENT_DETAILS.purpose;
 
@@ -3106,6 +3125,7 @@
               <div class="min-w-0">
                 <p class="text-[11px] text-[#737B75]">Рахунок IBAN (${escapeHtml(OWNER_PAYMENT_DETAILS.bank)})</p>
                 <p class="font-semibold text-sm sm:text-base text-[#292E2B] font-mono break-all">${escapeHtml(OWNER_PAYMENT_DETAILS.iban)}</p>
+                ${OWNER_PAYMENT_DETAILS.mfo ? `<p class="text-[11px] text-[#737B75] mt-0.5">МФО банку: ${escapeHtml(OWNER_PAYMENT_DETAILS.mfo)}</p>` : ''}
               </div>
               <button type="button" data-copy-val="${escapeHtml(OWNER_PAYMENT_DETAILS.iban)}" class="px-3 py-1.5 rounded-[4px] bg-[#292E2B] text-white text-xs font-medium shrink-0">
                 Копіювати IBAN
