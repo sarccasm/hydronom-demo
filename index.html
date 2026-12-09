@@ -1323,6 +1323,8 @@
         cart: JSON.parse(localStorage.getItem('hydronom_cart') || '[]'),
       };
 
+      // Вставте сюди ключ клієнта з https://web3forms.com/ для автоматичної фонової доставки на пошту:
+      const WEB3FORMS_ACCESS_KEY = '';
       const ORDER_EMAIL = 'a.fivko@gmail.com';
       const formatPrice = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
       const formatPriceGrn = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' грн';
@@ -1333,6 +1335,27 @@
       const openMailDraft = (subject, bodyText) => {
         window.location.href = buildMailtoHref(subject, bodyText);
       };
+
+      async function sendViaWeb3Forms(subject, fields) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY.trim(),
+            subject,
+            from_name: 'Hydronom Website',
+            ...fields,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Web3Forms error');
+        }
+        return data;
+      }
 
       const escapeHtml = (str) =>
         String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1960,12 +1983,14 @@
         }
       });
 
-      // Валідація та підготовка відправки форм на пошту
+      // Валідація та відправка форм (автоматично через Web3Forms, якщо вказано ключ, інакше mailto-режим демо)
       function attachForm(formId, statusId, onSuccess) {
         const form = document.getElementById(formId);
         const status = document.getElementById(statusId);
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const defaultText = submitBtn ? submitBtn.textContent : '';
 
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const name = form.querySelector('input[name="name"]').value.trim();
           const phone = form.querySelector('input[name="phone"]').value.trim();
@@ -1974,13 +1999,35 @@
             status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#ECEBEB] text-[#292E2B] border border-[#737B75]';
             return;
           }
-          onSuccess(name, phone, form, status);
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Надсилаємо...';
+          }
+          try {
+            await onSuccess(name, phone, form, status);
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = defaultText;
+            }
+          }
         });
       }
 
-      attachForm('contact-form', 'contact-form-status', (name, phone, form, status) => {
+      attachForm('contact-form', 'contact-form-status', async (name, phone, form, status) => {
         const subject = `Зворотний дзвінок Hydronom — ${name}`;
         const body = `Ім’я: ${name}\n\nТелефон: ${phone}\n\nКоментар: Запит на зворотний дзвінок із сайту Hydronom.`;
+
+        if (WEB3FORMS_ACCESS_KEY.trim()) {
+          try {
+            await sendViaWeb3Forms(subject, { 'Ім’я': name, Телефон: phone, Тип: 'Зворотний дзвінок' });
+            status.textContent = `Дякуємо, ${name}! Запит успішно надіслано менеджеру.`;
+            status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#7F9083]/15 text-[#292E2B] border border-[#7F9083]';
+            form.reset();
+            return;
+          } catch {}
+        }
+
         const href = buildMailtoHref(subject, body);
         openMailDraft(subject, body);
         status.innerHTML = `Відкрито лист у поштовому клієнті. Якщо вікно пошти не з’явилось, <a href="${href}" class="underline font-semibold">натисніть тут</a> або зателефонуйте +38 (066) 505 59 56.`;
@@ -1988,10 +2035,22 @@
         form.reset();
       });
 
-      attachForm('consult-form', 'consult-status', (name, phone, form, status) => {
+      attachForm('consult-form', 'consult-status', async (name, phone, form, status) => {
         const topic = form.querySelector('input[name="topic"]').value.trim() || 'Підбір сантехніки';
         const subject = `Консультація Hydronom — ${topic}`;
         const body = `Запит: ${topic}\n\nІм’я: ${name}\n\nТелефон: ${phone}`;
+
+        if (WEB3FORMS_ACCESS_KEY.trim()) {
+          try {
+            await sendViaWeb3Forms(subject, { Запит: topic, 'Ім’я': name, Телефон: phone });
+            status.textContent = `Дякуємо, ${name}! Запит на підбір успішно надіслано.`;
+            status.className = 'rounded-[6px] p-3 text-xs font-medium bg-[#7F9083]/15 text-[#292E2B] border border-[#7F9083]';
+            form.reset();
+            setTimeout(closeConsultModal, 1800);
+            return;
+          } catch {}
+        }
+
         const href = buildMailtoHref(subject, body);
         openMailDraft(subject, body);
         status.innerHTML = `Відкрито лист для консультації. Якщо пошта не відкрилась, <a href="${href}" class="underline font-semibold">надішліть вручну</a>.`;
@@ -1999,7 +2058,7 @@
         form.reset();
       });
 
-      attachForm('checkout-form', 'checkout-status', (name, phone, form) => {
+      attachForm('checkout-form', 'checkout-status', async (name, phone, form) => {
         const orderId = Math.floor(1000 + Math.random() * 9000);
         const delivery = form.querySelector('select[name="delivery"]').value;
         const address = form.querySelector('input[name="address"]').value.trim();
@@ -2032,8 +2091,24 @@
           `Коментар: ${fullComment}`,
         ].join('\n');
 
+        let sentAutomatically = false;
+        if (WEB3FORMS_ACCESS_KEY.trim()) {
+          try {
+            await sendViaWeb3Forms(subject, {
+              Замовлення: itemsLines.join('\n'),
+              'Орієнтовна сума': formatPriceGrn(totalSum),
+              'Ім’я': name,
+              Телефон: phone,
+              Коментар: fullComment,
+            });
+            sentAutomatically = true;
+          } catch {}
+        }
+
         const mailHref = buildMailtoHref(subject, plainSummary);
-        openMailDraft(subject, plainSummary);
+        if (!sentAutomatically) {
+          openMailDraft(subject, plainSummary);
+        }
 
         state.cart = [];
         saveState();
@@ -2046,16 +2121,22 @@
           <div class="rounded-[8px] bg-[#F7F8F6] border border-[#7F9083] p-5 space-y-3 text-left">
             <div class="flex items-center gap-2 text-sm font-medium text-[#292E2B]">
               <span class="w-2.5 h-2.5 rounded-full bg-[#7F9083]"></span>
-              <span>Замовлення #HD-${orderId} сформовано</span>
+              <span>${sentAutomatically ? `Замовлення #HD-${orderId} надіслано` : `Замовлення #HD-${orderId} сформовано`}</span>
             </div>
             <p class="text-xs text-[#737B75] leading-relaxed">
-              Має відкритися ваш поштовий клієнт із готовим листом на <strong>${ORDER_EMAIL}</strong>. Якщо пошта не відкрилась автоматично, натисніть кнопку нижче або скопіюйте текст і надішліть нам у Instagram <strong>@hydronom.shop</strong>.
+              ${
+                sentAutomatically
+                  ? `Дякуємо, ${escapeHtml(name)}! Заявку автоматично відправлено менеджеру Hydronom. Очікуйте дзвінка на <strong>${escapeHtml(phone)}</strong>.`
+                  : `Відкрито готовий лист на <strong>${ORDER_EMAIL}</strong>. Якщо пошта не відкрилась автоматично, натисніть кнопку нижче або скопіюйте текст для відправки в <strong>@hydronom.shop</strong>.`
+              }
             </p>
             <pre class="whitespace-pre-wrap font-sans text-xs text-[#292E2B] bg-[#FFFFFF] border border-[#ECEBEB] rounded-[6px] p-3 leading-relaxed">${escapeHtml(plainSummary)}</pre>
             <div class="flex flex-wrap gap-2 pt-1">
-              <a href="${mailHref}" class="px-4 py-2 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-xs font-medium transition-colors">
-                Відкрити в пошті
-              </a>
+              ${
+                sentAutomatically
+                  ? ''
+                  : `<a href="${mailHref}" class="px-4 py-2 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-xs font-medium transition-colors">Відкрити в пошті</a>`
+              }
               <button type="button" id="copy-order-btn" class="px-4 py-2 rounded-[6px] border border-[#292E2B] text-[#292E2B] hover:bg-[#FFFFFF] text-xs font-medium transition-colors">
                 Скопіювати текст
               </button>
