@@ -54,10 +54,29 @@ hydronom-demo/
 
 ## Локальний запуск
 
-Через використання ES-модулів (`<script type="module">`) та завантаження `data/products.xlsx` запускайте сайт через будь-який локальний HTTP-сервер, наприклад:
+### 1. Бекенд каталогу, замовлень та Telegram-бота (Node.js 22+ / TypeScript)
+
+Сервіс реалізовано на чистому Node.js (`node:http`, `node:sqlite`, `node:fs`, `node:test`) та бібліотеці `grammY` без сторонніх фреймворків:
+
+```bash
+npm install
+cp .env.example .env
+# Заповніть TELEGRAM_BOT_TOKEN та TELEGRAM_CHAT_ID у .env
+npm start
+```
+
+Корисні команди:
+- `npm test` — запуск модульних тестів (`node:test` + `node:assert/strict`)
+- `npm run typecheck` — перевірка типів TypeScript (`tsc --noEmit`)
+- `GET http://localhost:3001/api/products` — актуальний каталог із `data/products.csv` (перечитується автоматично при оновленні файлу на диску без перезапуску сервера)
+- `POST http://localhost:3001/api/orders` — прийом замовлення зі звіркою цін по серверному CSV, збереженням у SQLite (`data/orders.sqlite`) та гарантованою доставкою в Telegram із ретраями (`15, 30, 60, 120, 240` хв)
+
+### 2. Статичний фронтенд
+
+Через використання ES-модулів (`<script type="module">`) запускайте сайт через будь-який локальний HTTP-сервер, наприклад:
 
 ```bash
 python -m http.server 8765
 ```
 
-Після чого відкрийте `http://localhost:8765/`.
+Після чого відкрийте `http://localhost:8765/` (на `localhost` фронтенд автоматично підключається до `http://localhost:3001`).

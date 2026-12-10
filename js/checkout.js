@@ -1,4 +1,4 @@
-import { OWNER_PAYMENT_DETAILS, WEB3FORMS_ACCESS_KEY } from './config.js';
+import { ORDER_API_BASE_URL, OWNER_PAYMENT_DETAILS, WEB3FORMS_ACCESS_KEY } from './config.js';
 import {
   state,
   findProduct,
@@ -18,7 +18,26 @@ const coState = {
   cityRef: 'e221d642-391c-11dd-90d9-001a92567626', // м. Чернівці за замовчуванням
   cityLabel: 'м. Чернівці, Чернівецька обл.',
   warehousesCache: [],
+  requestKey: '',
 };
+
+function generateRequestKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function normalizeCheckoutPhone(raw) {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('380')) {
+    return `+${digits}`;
+  }
+  if (digits.length === 10 && digits.startsWith('0')) {
+    return `+38${digits}`;
+  }
+  return raw.replace(/[\s()-]/g, '');
+}
 
 const isCyrillicName = (val) => /^[А-ЯІЇЄҐа-яіїєґ'’\- ]{2,}$/.test(val.trim());
 
@@ -58,23 +77,31 @@ function getDeliverySummary() {
   const cityInput = document.getElementById('co-city');
   const branchInput = document.getElementById('co-branch');
   const method = document.querySelector('input[name="co-delivery-method"]:checked').value;
-  if (method === 'pickup') {
+    if (method === 'pickup') {
+      return {
+        method: 'pickup',
+        apiType: 'branch',
+        apiCity: 'м. Чернівці',
+        apiDestination: 'Самовивіз із шоуруму Hydronom (вул. Шухевича, 7)',
+        valid: true,
+        label: 'Самовивіз із шоуруму Hydronom (м. Чернівці, вул. Шухевича, 7)',
+        costLabel: 'Безкоштовно',
+      };
+    }
+    const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
+    const city = cityInput.value.trim();
+    const branch = branchInput.value.trim();
+    const apiType =
+      subtype === 'У поштомат' ? 'postomat' : subtype === 'Кур’єром' || subtype === "Кур'єром" ? 'courier' : 'branch';
     return {
-      method: 'pickup',
-      valid: true,
-      label: 'Самовивіз із шоуруму Hydronom (м. Чернівці, вул. Шухевича, 7)',
-      costLabel: 'Безкоштовно',
+      method: 'np',
+      apiType,
+      apiCity: city,
+      apiDestination: branch,
+      valid: city.length >= 2 && branch.length >= 1,
+      label: `Нова Пошта (${subtype}): ${city}, ${branch}`,
+      costLabel: 'за тарифами НП',
     };
-  }
-  const subtype = document.querySelector('input[name="co-np-subtype"]:checked').value;
-  const city = cityInput.value.trim();
-  const branch = branchInput.value.trim();
-  return {
-    method: 'np',
-    valid: city.length >= 2 && branch.length >= 1,
-    label: `Нова Пошта (${subtype}): ${city}, ${branch}`,
-    costLabel: 'за тарифами НП',
-  };
 }
 
 function renderCheckoutSummary() {
@@ -316,6 +343,7 @@ export function initCheckoutEvents() {
 
   function openCheckoutModal() {
     if (state.cart.length === 0) return;
+    coState.requestKey = generateRequestKey();
     closeCart();
     coFormView.classList.remove('hidden');
     coSuccessView.classList.add('hidden');
@@ -461,8 +489,9 @@ export function initCheckoutEvents() {
     confirmBtn.disabled = true;
     confirmBtn.textContent = 'Оформлюємо...';
 
-    const orderId = Math.floor(1000 + Math.random() * 9000);
-    const phone = document.getElementById('co-phone').value.trim();
+    let orderNumberLabel = `#HD-${Math.floor(1000 + Math.random() * 9000)}`;
+    const rawPhone = document.getElementById('co-phone').value.trim();
+    const phone = normalizeCheckoutPhone(rawPhone);
     const last = document.getElementById('co-lastname').value.trim();
     const first = document.getElementById('co-firstname').value.trim();
     const fullName = `${last} ${first}`;
@@ -474,6 +503,7 @@ export function initCheckoutEvents() {
     const paymentPurpose = OWNER_PAYMENT_DETAILS.purpose;
 
     const itemsLines = [];
+    const apiItemsMap = new Map();
     let totalSum = 0;
     state.cart.forEach((entry) => {
       const p = findProduct(entry.id);
@@ -481,9 +511,57 @@ export function initCheckoutEvents() {
       const lineSum = p.price * entry.qty;
       totalSum += lineSum;
       itemsLines.push(`${p.name} (${p.sku}) — ${entry.color} × ${entry.qty} — ${formatPriceGrn(lineSum)}`);
+      apiItemsMap.set(p.sku, (apiItemsMap.get(p.sku) || 0) + entry.qty);
     });
 
-    const subject = `Замовлення Hydronom #HD-${orderId}`;
+    let sentAutomatically = false;
+    if (ORDER_API_BASE_URL) {
+      try {
+        const apiRes = await fetch(`${ORDER_API_BASE_URL.replace(/\/$/, '')}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            requestKey: coState.requestKey || generateRequestKey(),
+            customer: {
+              phone,
+              lastName: last,
+              firstName: first,
+            },
+            delivery: {
+              type: delInfo.apiType,
+              city: delInfo.apiCity,
+              destination: delInfo.apiDestination,
+            },
+            payment: {
+              method: isIban ? 'iban' : 'cod',
+            },
+            items: Array.from(apiItemsMap.entries()).map(([productId, quantity]) => ({
+              productId,
+              quantity,
+            })),
+          }),
+        });
+
+        const apiData = await apiRes.json().catch(() => null);
+        if (apiRes.status === 400 && apiData && apiData.error) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Замовлення підтверджую';
+          errEl.textContent = apiData.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (apiRes.ok && apiData && apiData.ok) {
+          orderNumberLabel = `№${String(apiData.orderId).padStart(4, '0')}`;
+          if (typeof apiData.totalAmount === 'number') {
+            totalSum = apiData.totalAmount;
+          }
+          sentAutomatically = true;
+        }
+      } catch {}
+    }
+
+    const subject = `Замовлення Hydronom ${orderNumberLabel}`;
     const plainSummary = [
       subject,
       '',
@@ -498,7 +576,6 @@ export function initCheckoutEvents() {
       ...(comment ? [`Коментар: ${comment}`] : []),
     ].join('\n');
 
-    let sentAutomatically = false;
     if (WEB3FORMS_ACCESS_KEY.trim()) {
       try {
         await sendViaWeb3Forms(subject, {
@@ -594,7 +671,7 @@ export function initCheckoutEvents() {
               <span>ЗАМОВЛЕННЯ ПРИЙНЯТО</span>
             </div>
             <h4 class="font-display font-medium text-xl sm:text-2xl text-[#292E2B]">
-              Дякуємо, ${escapeHtml(first)}! Номер замовлення #HD-${orderId}
+              Дякуємо, ${escapeHtml(first)}! Номер замовлення ${escapeHtml(orderNumberLabel)}
             </h4>
             <p class="text-xs sm:text-sm text-[#737B75]">
               ${

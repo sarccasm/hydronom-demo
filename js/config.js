@@ -1,6 +1,14 @@
 // ================= НАЛАШТУВАННЯ МАГАЗИНУ HYDRONOM =================
 
-// 1. Основний Excel-файл каталогу (.xlsx або .xls) та резервний CSV:
+// 1. Базова адреса бекенду замовлень і каталогу (Telegram-бот + CSV API).
+// На локальній розробці автоматично підключається http://localhost:3001, на продакшені вкажіть URL вашого VPS/бекенду:
+export const ORDER_API_BASE_URL =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'http://localhost:3001'
+    : '';
+
+// Основний Excel-файл каталогу (.xlsx або .xls) та резервний CSV (коли API не запущено):
 export const EXCEL_CATALOG_URL = './data/products.xlsx';
 export const CSV_CATALOG_URL = './data/products.csv';
 

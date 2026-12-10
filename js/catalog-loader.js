@@ -1,4 +1,4 @@
-import { EXCEL_CATALOG_URL, CSV_CATALOG_URL, COLOR_SWATCHES } from './config.js';
+import { ORDER_API_BASE_URL, EXCEL_CATALOG_URL, CSV_CATALOG_URL, COLOR_SWATCHES } from './config.js';
 import { state, setProducts, findProduct, saveState, formatPrice } from './state.js';
 
 function parseCsvTable(rawText) {
@@ -76,7 +76,7 @@ function mapTableRowsToProducts(rows) {
   const idxMount = colIdx(['монтаж', 'mount', 'тип_монтажу'], ['монтаж']);
   const idxWar = colIdx(['гарантія', 'warranty'], ['гарант']);
   const idxCol = colIdx(['кольори', 'колір', 'покриття', 'colors', 'color'], ['колір', 'кольор', 'покрит']);
-  const idxImg = colIdx(['фото', 'посилання_зображення', 'зображення', 'картинка', 'image', 'img', 'photo', 'picture'], ['фото', 'зображ', 'image']);
+  const idxImg = colIdx(['фото', 'посилання_зображення', 'зображення', 'картинка', 'image_url', 'image', 'img', 'photo', 'picture'], ['фото', 'зображ', 'image']);
   const idxDesc = colIdx(['опис', 'короткий_опис', 'примітка', 'description'], ['опис']);
 
   if (idxName === -1 || idxPrice === -1) return [];
@@ -172,13 +172,66 @@ async function tryLoadCsv(url) {
   return products.length > 0 ? products : null;
 }
 
+async function tryLoadApiProducts(baseUrl) {
+  if (!baseUrl) return null;
+  const endpoint = `${baseUrl.replace(/\/$/, '')}/api/products`;
+  const res = await fetch(endpoint, { cache: 'no-store' });
+  if (!res.ok) return null;
+  const json = await res.json();
+  if (!json || !json.ok || !Array.isArray(json.products) || json.products.length === 0) {
+    return null;
+  }
+
+  return json.products.map((item, idx) => {
+    const colorNames = String(item.colors || 'Білий')
+      .split(/\||,|\//)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const colors = (colorNames.length ? colorNames : ['Білий']).map((cName) => {
+      if (!COLOR_SWATCHES[cName]) COLOR_SWATCHES[cName] = '#D6D8D5';
+      return { name: cName, hex: COLOR_SWATCHES[cName] };
+    });
+
+    const firstImg = item.image_url
+      ? String(item.image_url).split(/\s*[,|;]\s*/)[0].trim()
+      : './assets/faucet-chrome.jpg';
+
+    return {
+      id: String(item.id),
+      sku: String(item.id),
+      name: String(item.title),
+      category: String(item.category || 'Каталог').trim(),
+      brand: String(item.brand || 'Hydronom').trim(),
+      price: Number(item.price) || 0,
+      popular: 1000 - idx,
+      inStock: Boolean(item.inStock ?? item.in_stock),
+      material: String(item.material || 'Уточнюйте').trim(),
+      mount: String(item.mount || 'Стандартний').trim(),
+      warranty: String(item.warranty || 'Офіційна').trim(),
+      image: firstImg || './assets/faucet-chrome.jpg',
+      colors,
+      description: String(item.description || '').trim(),
+    };
+  });
+}
+
 export async function loadCatalogData() {
   let loadedProducts = null;
 
-  // 1. Пріоритет: пряме читання Excel-файлу (.xlsx / .xls)
-  try {
-    loadedProducts = await tryLoadExcel(EXCEL_CATALOG_URL);
-  } catch {}
+  // 0. Пріоритет бекенду: GET /api/products (якщо підключено ORDER_API_BASE_URL)
+  if (ORDER_API_BASE_URL) {
+    try {
+      loadedProducts = await tryLoadApiProducts(ORDER_API_BASE_URL);
+    } catch {}
+  }
+
+  // 1. Пріоритет на статичному хостингу: пряме читання Excel-файлу (.xlsx / .xls)
+  if (!loadedProducts) {
+    try {
+      loadedProducts = await tryLoadExcel(EXCEL_CATALOG_URL);
+    } catch {}
+  }
 
   // 2. Резерв: читання CSV-файлу (.csv)
   if (!loadedProducts) {

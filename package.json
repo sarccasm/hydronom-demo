@@ -1,0 +1,23 @@
+{
+  "name": "hydronom-order-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hydronom CSV catalog, order API, SQLite journal, and Telegram bot (grammY)",
+  "scripts": {
+    "start": "node --experimental-strip-types --env-file-if-exists=.env src/index.ts",
+    "dev": "node --watch --experimental-strip-types --env-file-if-exists=.env src/index.ts",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "dependencies": {
+    "grammy": "^1.35.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.0"
+  }
+}
