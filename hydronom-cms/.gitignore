@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env
+.env.local
+data/*.db
+data/*.sqlite
+data/*.sqlite-shm
+data/*.sqlite-wal
+media/
+*.log
+
+# SQLite sidecar files and Next.js generated files
+data/*.db-*
+.next-*/
+next-env.d.ts
+*.tsbuildinfo
