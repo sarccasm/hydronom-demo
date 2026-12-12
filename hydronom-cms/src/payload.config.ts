@@ -14,6 +14,8 @@ import { Orders } from './collections/Orders'
 import { Products } from './collections/Products'
 import { Users } from './collections/Users'
 import { autoSeedIfDatabaseEmpty } from './lib/csv-importer'
+import { startOrderMaintenance } from './lib/order-maintenance'
+import { resolvePayloadSecret } from './lib/security-config'
 import { initTelegramOrderBot } from './lib/telegram-sync'
 
 const filename = fileURLToPath(import.meta.url)
@@ -38,7 +40,7 @@ export default buildConfig({
   },
   collections: [Orders, Products, Categories, Brands, Media, Users],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || 'hydronom-fallback-dev-secret-change-in-prod',
+  secret: resolvePayloadSecret(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
@@ -52,5 +54,6 @@ export default buildConfig({
   onInit: async (payload) => {
     await autoSeedIfDatabaseEmpty(payload)
     await initTelegramOrderBot(payload)
+    startOrderMaintenance(payload)
   },
 })

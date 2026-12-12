@@ -15,6 +15,7 @@ import {
 } from './order-format'
 
 const RETRY_DELAYS_MINUTES = [15, 30, 60, 120, 240] as const
+const MAX_CSV_IMPORT_BYTES = 5 * 1024 * 1024
 
 interface GlobalBotSingleton {
   __hydronomBot?: Bot
@@ -180,7 +181,7 @@ export async function initTelegramOrderBot(payload: Payload): Promise<void> {
         `TELEGRAM_CHAT_ID=${ctx.chat.id}`,
         ctx.from ? `Ваш user_id: ${ctx.from.id}` : '',
         '',
-        '💡 Ви також можете надіслати сюди оновлений файл прайсу (.csv), і каталог автоматично оновиться в базі даних!',
+        '💡 Оператори магазину можуть надіслати в робочий чат оновлений прайс (.csv), і каталог оновиться в базі даних.',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -202,10 +203,19 @@ export async function initTelegramOrderBot(payload: Payload): Promise<void> {
   bot.on('message:document', async (ctx) => {
     const chatId = String(ctx.chat.id)
     const userId = ctx.from.id
-    if (!canChangeOrderStatus(chatId, userId, operators)) return
+    if (!canChangeOrderStatus(chatId, userId, operators, targetChatId)) {
+      console.warn(
+        JSON.stringify({ level: 'warn', event: 'telegram_csv_import_denied', chatId, userId }),
+      )
+      return
+    }
 
     const doc = ctx.message.document
     if (!doc.file_name?.toLowerCase().endsWith('.csv')) {
+      return
+    }
+    if (typeof doc.file_size === 'number' && doc.file_size > MAX_CSV_IMPORT_BYTES) {
+      await ctx.reply('❌ Файл прайсу завеликий (максимум 5 МБ).')
       return
     }
 
@@ -214,7 +224,12 @@ export async function initTelegramOrderBot(payload: Payload): Promise<void> {
       if (!file.file_path) return
       const fileUrl = `https://api.telegram.org/file/bot${token}/${file.file_path}`
       const res = await fetch(fileUrl)
+      if (!res.ok) throw new Error('Не вдалося завантажити файл із Telegram.')
       const buffer = await res.arrayBuffer()
+      if (buffer.byteLength > MAX_CSV_IMPORT_BYTES) {
+        await ctx.reply('❌ Файл прайсу завеликий (максимум 5 МБ).')
+        return
+      }
 
       let csvText = ''
       try {
@@ -248,8 +263,8 @@ export async function initTelegramOrderBot(payload: Payload): Promise<void> {
       return
     }
 
-    const chatId = String(ctx.chat?.id ?? targetChatId)
-    if (!canChangeOrderStatus(chatId, ctx.from.id, operators)) {
+    const chatId = ctx.chat ? String(ctx.chat.id) : ''
+    if (!canChangeOrderStatus(chatId, ctx.from.id, operators, targetChatId)) {
       await ctx.answerCallbackQuery({
         text: 'У вас немає прав оператора для зміни статусу замовлення.',
         show_alert: true,

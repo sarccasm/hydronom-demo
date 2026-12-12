@@ -154,6 +154,7 @@ export interface Order {
     unitPrice: number;
     id?: string | null;
   }[];
+  stockReleased?: boolean | null;
   telegramChatId?: string | null;
   telegramMessageId?: number | null;
   deliveryAttempts?: number | null;
@@ -204,6 +205,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * У кошику покупець побачить доступні доповнення з цього списку.
+   */
   relatedProducts?: (number | Product)[] | null;
   updatedAt: string;
   createdAt: string;
@@ -419,6 +423,7 @@ export interface OrdersSelect<T extends boolean = true> {
         unitPrice?: T;
         id?: T;
       };
+  stockReleased?: T;
   telegramChatId?: T;
   telegramMessageId?: T;
   deliveryAttempts?: T;

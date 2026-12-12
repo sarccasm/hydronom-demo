@@ -5,6 +5,7 @@ import { getPayload, type Payload } from 'payload'
 import type { Product } from '@/payload-types'
 import { syncOrderWithTelegram } from '@/lib/telegram-sync'
 import { getPurchaseOptions, resolvePurchase } from '@/lib/product-options'
+import { getCheckoutLimiters, getClientIp } from '@/lib/rate-limit'
 
 const CYRILLIC_NAME_RE = /^(?=.*[А-ЯІЇЄҐа-яіїєґЁё])[А-ЯІЇЄҐа-яіїєґЁё'’ʼ\- ]{2,80}$/
 const VALID_DELIVERY = new Set(['branch', 'postomat', 'courier', 'pickup'])
@@ -109,6 +110,36 @@ export async function POST(request: Request) {
 
     if (rawItems.length > 100) {
       return NextResponse.json({ ok: false, error: 'Забагато позицій у кошику.' }, { status: 400 })
+    }
+
+    // Захист від масових фальшивих замовлень, які блокують залишки на складі
+    const limiters = getCheckoutLimiters()
+    const clientIp = getClientIp(request.headers)
+    const ipKey = clientIp === 'unknown' ? null : clientIp
+    const retryAfterMs = Math.max(
+      ipKey ? limiters.byIp.retryAfterMs(ipKey) : 0,
+      limiters.byPhone.retryAfterMs(phone),
+    )
+    if (retryAfterMs > 0) {
+      // Повтор того самого запиту (той самий requestKey) не рахується як нове замовлення
+      const replay = requestKey
+        ? await payload.find({
+            collection: 'orders',
+            where: { requestKey: { equals: requestKey } },
+            limit: 1,
+            overrideAccess: true,
+            depth: 0,
+          })
+        : null
+      if (!replay?.docs[0]) {
+        return NextResponse.json(
+          { ok: false, error: 'Забагато замовлень за короткий час. Спробуйте пізніше або зателефонуйте нам.' },
+          { status: 429, headers: { 'Retry-After': String(Math.ceil(retryAfterMs / 1000)) } },
+        )
+      }
+    } else {
+      if (ipKey) limiters.byIp.record(ipKey)
+      limiters.byPhone.record(phone)
     }
 
     let createdOrderId: number | undefined

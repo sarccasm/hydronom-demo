@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
+import { releaseOrderStock } from '../lib/order-stock'
 import { syncOrderWithTelegram } from '../lib/telegram-sync'
 
 export const Orders: CollectionConfig = {
@@ -48,7 +49,44 @@ export const Orders: CollectionConfig = {
         return data
       },
     ],
+    beforeChange: [
+      ({ data, operation, originalDoc }) => {
+        // Товар скасованого замовлення вже повернуто на склад — «воскресити» замовлення не можна
+        if (
+          operation === 'update' &&
+          originalDoc?.status === 'cancelled' &&
+          originalDoc?.stockReleased &&
+          data?.status &&
+          data.status !== 'cancelled'
+        ) {
+          throw new APIError(
+            'Скасоване замовлення не можна відновити: товар уже повернуто на склад. Створіть нове замовлення.',
+            400,
+            null,
+            true,
+          )
+        }
+        return data
+      },
+    ],
     afterChange: [
+      async ({ doc, previousDoc, operation, req, context }) => {
+        if (context?.skipStockRelease) return doc
+        const becameCancelled =
+          operation === 'update' && doc.status === 'cancelled' && previousDoc?.status !== 'cancelled'
+        if (!becameCancelled || doc.stockReleased) return doc
+
+        await releaseOrderStock(req.payload, doc.items, req)
+        await req.payload.update({
+          collection: 'orders',
+          id: doc.id,
+          overrideAccess: true,
+          req,
+          context: { skipTelegramSync: true, skipStockRelease: true },
+          data: { stockReleased: true },
+        })
+        return { ...doc, stockReleased: true }
+      },
       async ({ doc, previousDoc, operation, context }) => {
         if (context?.skipTelegramSync) return doc
 
@@ -272,6 +310,13 @@ export const Orders: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'stockReleased',
+      label: 'Товар повернуто на склад після скасування',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', readOnly: true },
     },
     {
       name: 'telegramChatId',
