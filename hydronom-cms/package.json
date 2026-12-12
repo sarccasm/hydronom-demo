@@ -30,7 +30,7 @@
     "payload": "3.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "^0.33.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
@@ -40,5 +40,8 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   }
 }
