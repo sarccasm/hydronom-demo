@@ -150,16 +150,28 @@ export function parseOperatorIds(rawEnv: string | undefined): Set<string> {
   return set
 }
 
+/**
+ * Чи може цей користувач у цьому чаті змінювати дані магазину через бота
+ * (статуси замовлень, імпорт прайсу).
+ *
+ * Дозволено лише в робочому чаті TELEGRAM_CHAT_ID:
+ * - якщо це група (ID починається з "-") — лише користувачам з ORDER_OPERATORS;
+ * - якщо це особистий чат власника — лише самому власнику (або операторам зі списку).
+ * Будь-які інші чати, зокрема особисті чати сторонніх людей з ботом, відхиляються.
+ */
 export function canChangeOrderStatus(
   chatId: string,
   userId: number | string,
   operators: ReadonlySet<string>,
+  targetChatId: string,
 ): boolean {
   const c = chatId.trim()
   const u = String(userId).trim()
-  if (!c || !u) return false
-  if (!c.startsWith('-')) return c === u
-  return operators.has(u)
+  const target = targetChatId.trim()
+  if (!c || !u || !target) return false
+  if (c !== target) return false
+  if (operators.has(u)) return true
+  return !c.startsWith('-') && c === u
 }
 
 function fmtMoney(n: number): string {
