@@ -74,7 +74,7 @@ describe('Order Formatting, State Machine & Permissions (src/order-format.ts)', 
     assert.equal(parseOrderCallbackData('order:12:unknown'), null);
   });
 
-  it('formats message header, IBAN note on new, and TTN reminder on completed', () => {
+  it('formats message header, IBAN note on new, and TTN reminder on shipped', () => {
     const newIbanText = formatOrderMessage(sampleOrderBase);
     assert.match(newIbanText, /^🛒 Нове замовлення №0001/);
     assert.match(newIbanText, /1\. \[HD-1042\] Змішувач для умивальника Nord — 2 шт\. × 500 ₴/);
@@ -89,19 +89,35 @@ describe('Order Formatting, State Machine & Permissions (src/order-format.ts)', 
     assert.match(completedText, /^Замовлення №0001/);
     assert.doesNotMatch(completedText, /Очікується оплата на рахунок ФОП/);
     assert.match(completedText, /Статус: ✅ Виконано/);
-    assert.match(completedText, /Клієнт: повідомте ТТН за вказаним телефоном\./);
+    assert.doesNotMatch(completedText, /повідомте ТТН/);
+
+    const shippedText = formatOrderMessage({ ...sampleOrderBase, status: 'shipped' });
+    assert.match(shippedText, /Статус: 📦 Відправлено \/ ТТН/);
+    assert.match(shippedText, /Клієнт: повідомте ТТН за вказаним телефоном\./);
+
+    const acceptedText = formatOrderMessage({ ...sampleOrderBase, paymentMethod: 'cod', status: 'accepted' });
+    assert.match(acceptedText, /Статус: 🟡 Прийнято в роботу/);
   });
 
-  it('checks canChangeOrderStatus for private chats and group chats with ORDER_OPERATORS', () => {
+  it('allows status changes only from the configured TELEGRAM_CHAT_ID', () => {
     const operators = parseOperatorIds('123456, 789012 ');
 
-    // Приватний чат (!chatId.startsWith('-'))
-    assert.equal(canChangeOrderStatus('555000', 555000, operators), true);
-    assert.equal(canChangeOrderStatus('555000', 123456, operators), false);
+    // Особистий робочий чат власника
+    assert.equal(canChangeOrderStatus('555000', 555000, operators, '555000'), true);
 
-    // Груповий чат (chatId.startsWith('-'))
-    assert.equal(canChangeOrderStatus('-100987654321', 123456, operators), true);
-    assert.equal(canChangeOrderStatus('-100987654321', 789012, operators), true);
-    assert.equal(canChangeOrderStatus('-100987654321', 555000, operators), false);
+    // Сторонній користувач пише боту в особисті: chatId === userId, але це не робочий чат
+    assert.equal(canChangeOrderStatus('999111', 999111, operators, '555000'), false);
+    assert.equal(canChangeOrderStatus('999111', 999111, operators, '-100987654321'), false);
+
+    // Груповий робочий чат — лише оператори
+    assert.equal(canChangeOrderStatus('-100987654321', 123456, operators, '-100987654321'), true);
+    assert.equal(canChangeOrderStatus('-100987654321', 789012, operators, '-100987654321'), true);
+    assert.equal(canChangeOrderStatus('-100987654321', 555000, operators, '-100987654321'), false);
+
+    // Оператор у сторонній групі
+    assert.equal(canChangeOrderStatus('-100111', 123456, operators, '-100987654321'), false);
+
+    // TELEGRAM_CHAT_ID не задано
+    assert.equal(canChangeOrderStatus('555000', 555000, operators, ''), false);
   });
 });

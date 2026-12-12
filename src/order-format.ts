@@ -36,7 +36,7 @@ const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 const STATUS_LABELS: Record<OrderStatus, string> = {
   new: '🟡 Нове',
   paid: '💳 Оплату отримано',
-  accepted: '🟡 Прийняти замовлення',
+  accepted: '🟡 Прийнято в роботу',
   shipped: '📦 Відправлено / ТТН',
   completed: '✅ Виконано',
   cancelled: '❌ Скасовано',
@@ -189,26 +189,31 @@ export function parseOperatorIds(rawEnv: string | undefined): Set<string> {
 }
 
 /**
- * Перевірка прав зміни статусу замовлення:
- * - У приватному чаті (!chatId.startsWith('-')): лише сам отримувач (String(userId) === chatId)
- * - У груповому чаті (chatId.startsWith('-')): лише користувачі зі списку ORDER_OPERATORS
+ * Перевірка прав зміни статусу замовлення.
+ * Дозволено лише в робочому чаті TELEGRAM_CHAT_ID:
+ * - у груповому чаті — лише користувачам зі списку ORDER_OPERATORS;
+ * - в особистому робочому чаті — власнику цього чату (або операторам).
+ * Будь-які інші чати, зокрема особисті чати сторонніх людей з ботом, відхиляються.
  */
 export function canChangeOrderStatus(
   chatId: string,
   userId: number | string,
   operators: ReadonlySet<string>,
+  targetChatId: string,
 ): boolean {
   const normalizedChatId = chatId.trim();
   const normalizedUserId = String(userId).trim();
-  if (!normalizedChatId || !normalizedUserId) {
+  const normalizedTarget = targetChatId.trim();
+  if (!normalizedChatId || !normalizedUserId || !normalizedTarget) {
     return false;
   }
-
-  if (!normalizedChatId.startsWith('-')) {
-    return normalizedUserId === normalizedChatId;
+  if (normalizedChatId !== normalizedTarget) {
+    return false;
   }
-
-  return operators.has(normalizedUserId);
+  if (operators.has(normalizedUserId)) {
+    return true;
+  }
+  return !normalizedChatId.startsWith('-') && normalizedUserId === normalizedChatId;
 }
 
 export function formatMoneyAmount(amount: number): string {
@@ -255,7 +260,7 @@ export function formatOrderMessage(entry: OrderRecordView): string {
     lines.push('Очікується оплата на рахунок ФОП (IBAN).');
   }
 
-  if (entry.status === 'completed') {
+  if (entry.status === 'shipped') {
     lines.push('Клієнт: повідомте ТТН за вказаним телефоном.');
   }
 

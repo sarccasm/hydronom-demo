@@ -121,10 +121,10 @@ export function createOrderBot(options: OrderBotOptions): OrderBotService {
       return;
     }
 
-    const chatId = String(ctx.chat?.id ?? targetChatId);
+    const chatId = ctx.chat ? String(ctx.chat.id) : '';
     const userId = ctx.from.id;
 
-    if (!canChangeOrderStatus(chatId, userId, operators)) {
+    if (!canChangeOrderStatus(chatId, userId, operators, targetChatId)) {
       await ctx.answerCallbackQuery({
         text: 'У вас немає прав для зміни статусу замовлення.',
         show_alert: true,
