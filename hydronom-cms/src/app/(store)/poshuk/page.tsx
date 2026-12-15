@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/store/Breadcrumbs'
-import { CatalogInteractiveSection } from '@/components/store/CatalogInteractive'
+import { SearchResults } from '@/components/store/SearchResults'
 import { getStorefrontCatalogData } from '@/lib/catalog-queries'
 
 export const dynamic = 'force-dynamic'
@@ -21,18 +21,8 @@ export default async function SearchPage({ searchParams }: Props) {
     <div className="pt-8">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
         <Breadcrumbs items={[{ label: 'Пошук' }]} />
-        <h1 className="mt-4 font-display font-semibold text-3xl text-[#14293D]">
-          {query ? `Результати пошуку: «${query}»` : 'Пошук по каталогу'}
-        </h1>
       </div>
-      <CatalogInteractiveSection
-        key={query}
-        products={products}
-        categories={[]}
-        brands={brands}
-        initialQuery={query}
-        useSpecFacets={false}
-      />
+      <SearchResults key={query} products={products} brands={brands} serverQuery={query} />
     </div>
   )
 }

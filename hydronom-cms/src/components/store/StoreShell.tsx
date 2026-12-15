@@ -12,6 +12,8 @@ import { CartRecommendations } from './CartRecommendations'
 import { useStore } from './StoreContext'
 import { StoreHeader } from './StoreHeader'
 
+const IS_DEMO = process.env.NEXT_PUBLIC_DEMO === 'true'
+
 export function StoreShell({
   children,
   allProducts,
@@ -121,6 +123,10 @@ export function StoreShell({
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (cart.length === 0 || submitting) return
+    if (IS_DEMO) {
+      setSubmitError('У демонстраційній версії оформлення замовлення вимкнено.')
+      return
+    }
 
     setSubmitting(true)
     setSubmitError(null)
@@ -180,6 +186,11 @@ export function StoreShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-[#14293D]">
+      {IS_DEMO && (
+        <div role="note" className="bg-amber-100 text-amber-900 text-xs text-center px-4 py-2">
+          Демонстраційна версія: товари умовні, кошик працює в браузері, оформлення замовлення й адмінка вимкнені.
+        </div>
+      )}
       <StoreHeader categories={categoryTree} />
 
       {/* MAIN CONTENT */}

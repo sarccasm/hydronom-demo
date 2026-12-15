@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   icons: {
     icon: '/assets/favicon.png',
   },
+  // Демонстраційну копію не індексуємо: вона не має конкурувати з робочим сайтом.
+  ...(process.env.NEXT_PUBLIC_DEMO === 'true' ? { robots: { index: false, follow: false } } : {}),
 }
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {

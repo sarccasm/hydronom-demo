@@ -16,9 +16,13 @@ const INFO_LINKS = [
   { href: '/kontakty', label: 'Контакти' },
 ]
 
+// У демонстраційній версії сайт стоїть не в корені домену, а форма не отримує basePath автоматично.
+const SEARCH_ACTION =
+  (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + (process.env.NEXT_PUBLIC_DEMO === 'true' ? '/poshuk/' : '/poshuk')
+
 function SearchForm({ className = '', onDone }: { className?: string; onDone?: () => void }) {
   return (
-    <form action="/poshuk" method="get" role="search" onSubmit={onDone} className={`flex ${className}`}>
+    <form action={SEARCH_ACTION} method="get" role="search" onSubmit={onDone} className={`flex ${className}`}>
       <label htmlFor="header-search" className="sr-only">Пошук товару, бренду, артикулу</label>
       <input
         id="header-search"
