@@ -15,22 +15,32 @@ const HERO_SLIDES: HeroSlide[] = [
     text: 'Сантехніка, опалення та інженерні системи від провідних європейських брендів.',
     href: '/katalog',
     cta: 'Перейти до каталогу',
-    image: '/assets/bathtub-freestanding.jpg',
+    image: '/assets/hero-bathroom.jpg',
   },
   {
     title: 'Опалення та гаряча вода',
     text: 'Котли, радіатори, бойлери й арматура для надійного тепла в будинку.',
     href: '/c/opalennya',
     cta: 'Обрати обладнання',
-    image: '/assets/ph-kotly-1.jpg',
+    image: '/assets/hero-heating.jpg',
   },
   {
     title: 'Чиста вода без компромісів',
     text: 'Фільтри, зворотний осмос і насоси для стабільного водопостачання.',
     href: '/c/vodoochyshchennya',
     cta: 'Переглянути розділ',
-    image: '/assets/ph-filtry-1.jpg',
+    image: '/assets/hero-water.jpg',
   },
+]
+
+/** Плитки «Популярні категорії» на головній, у порядку макета, з окремими фото. */
+const HOME_TILES: Array<[slug: string, image: string]> = [
+  ['opalennya', '/assets/tile-heating.jpg'],
+  ['santekhnika', '/assets/shower-system.jpg'],
+  ['tepla-pidloha', '/assets/ph-maty-1.jpg'],
+  ['nasosy', '/assets/ph-tsyrk-nasosy-1.jpg'],
+  ['vodoochyshchennya', '/assets/ph-filtry-1.jpg'],
+  ['avtomatyka', '/assets/ph-termostaty-1.jpg'],
 ]
 
 const ADVANTAGES = [
@@ -43,6 +53,13 @@ const ADVANTAGES = [
 
 export default async function HomePage() {
   const { products, categoryTree } = await getStorefrontCatalogData()
+
+  // Якщо категорій з макета немає (інший каталог), показуємо перші розділи дерева.
+  const tiles = HOME_TILES.flatMap(([slug, image]) => {
+    const node = categoryTree.find((item) => item.slug === slug)
+    return node ? [{ ...node, imageUrl: image }] : []
+  })
+  const homeTiles = tiles.length >= 3 ? tiles : categoryTree.slice(0, 6)
 
   const onSale = products.filter((product) => product.oldPrice !== null && product.oldPrice > product.price).slice(0, 4)
   const newest = products.slice(-4).reverse()
@@ -62,14 +79,14 @@ export default async function HomePage() {
       <HeroSlider slides={HERO_SLIDES} />
 
       {/* Переваги магазину */}
-      <section aria-label="Переваги магазину" className="bg-white border-b border-[#ECEBEB]">
-        <ul className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-5 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-4">
+      <section aria-label="Переваги магазину" className="bg-[#F6F7F8]">
+        <ul className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-4 lg:gap-x-0">
           {ADVANTAGES.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex items-center gap-3">
-              <Icon className="size-9 shrink-0 text-[#14293D]" strokeWidth={1.5} aria-hidden="true" />
+            <li key={title} className="flex items-center gap-3 lg:gap-2.5 lg:justify-center lg:px-2 lg:border-l lg:border-[#D9DDE2] lg:first:border-l-0">
+              <Icon className="size-9 lg:size-8 shrink-0 text-[#14293D]" strokeWidth={1.5} aria-hidden="true" />
               <span className="leading-tight">
-                <span className="block text-sm font-semibold text-[#14293D]">{title}</span>
-                <span className="block text-xs text-[#737B75]">{text}</span>
+                <span className="block text-[13px] font-semibold text-[#14293D] lg:whitespace-nowrap">{title}</span>
+                <span className="block text-[11px] text-[#737B75] lg:whitespace-nowrap">{text}</span>
               </span>
             </li>
           ))}
@@ -77,21 +94,18 @@ export default async function HomePage() {
       </section>
 
       {/* Популярні категорії */}
-      <section className="py-10 md:py-14">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">Популярні категорії</h2>
-            <Link href="/katalog" className="text-sm font-medium text-[#3C7BA3] hover:underline whitespace-nowrap">
-              Увесь каталог →
-            </Link>
+      <section className="py-8 md:py-10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <h2 className="font-display font-bold text-2xl sm:text-[26px] text-[#14293D]">Популярні категорії</h2>
           </div>
-          <CategoryTiles nodes={categoryTree} columns="lg:grid-cols-4" />
+          <CategoryTiles nodes={homeTiles} columns="lg:grid-cols-6" />
         </div>
       </section>
 
       {onSale.length > 0 && (
         <section className="pb-10 md:pb-14">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
             <div className="flex items-end justify-between gap-4 mb-6">
               <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">Акційні пропозиції</h2>
               <Link href="/akcii" className="text-sm font-medium text-[#D6303F] hover:underline whitespace-nowrap">
@@ -109,7 +123,7 @@ export default async function HomePage() {
 
       {newest.length > 0 && (
         <section className="pb-10 md:pb-14">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
             <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D] mb-6">Нові надходження</h2>
             <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
               {newest.map((product) => (
@@ -122,7 +136,7 @@ export default async function HomePage() {
 
       {topBrands.length > 0 && (
         <section className="pb-10 md:pb-14">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
             <div className="flex items-end justify-between gap-4 mb-6">
               <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">Бренди</h2>
               <Link href="/brendy" className="text-sm font-medium text-[#3C7BA3] hover:underline whitespace-nowrap">
@@ -147,7 +161,7 @@ export default async function HomePage() {
 
       {/* 3. ПРО КОМПАНІЮ + ФІРМОВА ВИВІСКА ШОУРУМУ + ДОСТАВКА Й ГАРАНТІЯ */}
       <section id="about" className="py-12 md:py-16 border-t border-[#ECEBEB]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-6">
               <div className="space-y-3">

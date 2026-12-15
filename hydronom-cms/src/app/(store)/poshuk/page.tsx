@@ -19,7 +19,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <div className="pt-8">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <Breadcrumbs items={[{ label: 'Пошук' }]} />
       </div>
       <SearchResults key={query} products={products} brands={brands} serverQuery={query} />

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function CatalogHubPage() {
   const { categoryTree } = await getStorefrontCatalogData()
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 pt-8">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8">
       <Breadcrumbs items={[{ label: 'Каталог товарів' }]} />
       <h1 className="mt-4 font-display font-semibold text-3xl text-[#14293D]">Каталог товарів</h1>
       <div className="mt-8">

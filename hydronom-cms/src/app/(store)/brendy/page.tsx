@@ -22,7 +22,7 @@ export default async function BrandsPage() {
     .sort((a, b) => a.title.localeCompare(b.title, 'uk'))
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 pt-8">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8">
       <Breadcrumbs items={[{ label: 'Бренди' }]} />
       <h1 className="mt-4 font-display font-semibold text-3xl text-[#14293D]">Бренди</h1>
       <ul className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
