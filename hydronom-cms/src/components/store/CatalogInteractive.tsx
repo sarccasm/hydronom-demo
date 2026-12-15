@@ -4,6 +4,7 @@ import Link from 'next/link'
 import React, { useMemo, useRef, useState } from 'react'
 import type { StorefrontCategory, StorefrontProduct } from '@/lib/catalog-queries'
 import { faucetFacets, matchingOptions } from '@/lib/catalog-interaction'
+import { buildSpecFacets, matchesSpecSelection, type SpecSelection } from '@/lib/spec-facets'
 import { formatUah, getColorHex } from '@/lib/store-config'
 import { useStore } from './StoreContext'
 
@@ -23,7 +24,7 @@ export function ProductCard({
   const isCompared = compareList.includes(product.sku)
 
   return (
-    <article className="group rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] hover:border-[#7F9083] p-4 flex flex-col transition-all">
+    <article className="group rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] hover:border-[#3C7BA3] p-4 flex flex-col transition-all">
       <div className="relative aspect-square bg-[#FFFFFF] rounded-[6px] overflow-hidden mb-3 flex items-center justify-center">
         <Link href={`/product/${product.slug}`} className="w-full h-full flex items-center justify-center">
           <img
@@ -36,7 +37,7 @@ export function ProductCard({
 
         <div className="absolute top-1.5 left-1.5 flex flex-col gap-1">
           {selected.available ? (
-            <span className="px-2 py-0.5 rounded-[4px] bg-[#F7F8F6] border border-[#ECEBEB] text-[11px] text-[#7F9083] font-medium">
+            <span className="px-2 py-0.5 rounded-[4px] bg-[#F7F8F6] border border-[#ECEBEB] text-[11px] text-[#3C7BA3] font-medium">
               В наявності
             </span>
           ) : (
@@ -53,8 +54,8 @@ export function ProductCard({
             title="Додати в обране"
             className={`w-7 h-7 rounded-full border flex items-center justify-center text-xs transition-colors ${
               isWished
-                ? 'bg-[#292E2B] text-white border-[#292E2B]'
-                : 'bg-white/90 text-[#737B75] border-[#ECEBEB] hover:text-[#292E2B]'
+                ? 'bg-[#14293D] text-white border-[#14293D]'
+                : 'bg-white/90 text-[#737B75] border-[#ECEBEB] hover:text-[#14293D]'
             }`}
           >
             ♥
@@ -65,8 +66,8 @@ export function ProductCard({
             title="Порівняти характеристики"
             className={`w-7 h-7 rounded-full border flex items-center justify-center text-[11px] font-semibold transition-colors ${
               isCompared
-                ? 'bg-[#7F9083] text-white border-[#7F9083]'
-                : 'bg-white/90 text-[#737B75] border-[#ECEBEB] hover:text-[#292E2B]'
+                ? 'bg-[#3C7BA3] text-white border-[#3C7BA3]'
+                : 'bg-white/90 text-[#737B75] border-[#ECEBEB] hover:text-[#14293D]'
             }`}
           >
             ⇄
@@ -81,7 +82,7 @@ export function ProductCard({
 
       <Link
         href={`/product/${product.slug}`}
-        className="font-display font-medium text-sm sm:text-base text-[#292E2B] hover:text-[#7F9083] transition-colors mt-1 line-clamp-2 min-h-[2.5rem]"
+        className="font-display font-medium text-sm sm:text-base text-[#14293D] hover:text-[#3C7BA3] transition-colors mt-1 line-clamp-2 min-h-[2.5rem]"
       >
         {product.title}
       </Link>
@@ -98,7 +99,7 @@ export function ProductCard({
             onClick={() => setSelectedKey(option.variantSku ?? option.finish)}
             style={{ backgroundColor: getColorHex(option.finish) }}
             className={`w-4 h-4 rounded-full border ${
-              selected === option ? 'ring-2 ring-[#292E2B] ring-offset-1' : 'border-[#D1D5DB]'
+              selected === option ? 'ring-2 ring-[#14293D] ring-offset-1' : 'border-[#D1D5DB]'
             }`}
           />
         ))}
@@ -112,7 +113,7 @@ export function ProductCard({
               {formatUah(product.oldPrice)}
             </span>
           )}
-          <span className="font-display font-semibold text-base sm:text-lg text-[#292E2B]">
+          <span className="font-display font-semibold text-base sm:text-lg text-[#14293D]">
             {formatUah(selected.price)}
           </span>
         </div>
@@ -132,7 +133,7 @@ export function ProductCard({
               color: selected.finish,
             })
           }
-          className="px-3.5 py-2 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] disabled:bg-[#ECEBEB] disabled:text-[#737B75] text-white text-xs font-medium transition-colors"
+          className="px-3.5 py-2 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] disabled:bg-[#ECEBEB] disabled:text-[#737B75] text-white text-xs font-medium transition-colors"
         >
           У кошик
         </button>
@@ -148,11 +149,19 @@ export function CatalogInteractiveSection({
   categories,
   brands,
   initialCategorySlug = '',
+  initialQuery = '',
+  filterSpecs = [],
+  useSpecFacets = true,
 }: {
   products: StorefrontProduct[]
   categories: StorefrontCategory[]
   brands: string[]
   initialCategorySlug?: string
+  initialQuery?: string
+  /** Назви характеристик, які власник задав фільтрами категорії; порожньо — підбираються автоматично. */
+  filterSpecs?: string[]
+  /** Для змішаних добірок (пошук, бренд, акції) фільтри за характеристиками вимикають. */
+  useSpecFacets?: boolean
 }) {
   const { recentlyViewed } = useStore()
   const maxCatalogPrice = useMemo(
@@ -167,7 +176,8 @@ export function CatalogInteractiveSection({
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([])
   const [selectedMounts, setSelectedMounts] = useState<string[]>([])
   const [selectedFinishes, setSelectedFinishes] = useState<string[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(initialQuery)
+  const [selectedSpecs, setSelectedSpecs] = useState<SpecSelection>({})
   const [maxPrice, setMaxPrice] = useState(maxCatalogPrice)
   const [inStockOnly, setInStockOnly] = useState(false)
   const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc'>('popular')
@@ -179,6 +189,10 @@ export function CatalogInteractiveSection({
   const facets = useMemo(
     () => selectedCategory === 'zmishuvachi' ? faucetFacets(categoryProducts) : [],
     [categoryProducts, selectedCategory],
+  )
+  const specFacets = useMemo(
+    () => (useSpecFacets ? buildSpecFacets(categoryProducts, filterSpecs) : []),
+    [categoryProducts, filterSpecs, useSpecFacets],
   )
   const visibleBrands = brands.filter((brand) => categoryProducts.some((product) => product.brandTitle === brand))
   const allMaterials = useMemo(
@@ -192,6 +206,7 @@ export function CatalogInteractiveSection({
       if (selectedBrands.length && !selectedBrands.includes(product.brandTitle)) return []
       if (selectedMaterials.length && !selectedMaterials.includes(product.material)) return []
       if (selectedMounts.length && !selectedMounts.includes(product.mount.trim())) return []
+      if (!matchesSpecSelection(product, selectedSpecs)) return []
       const options = matchingOptions(product, {
         query: searchQuery,
         finishes: selectedFinishes,
@@ -207,7 +222,7 @@ export function CatalogInteractiveSection({
     if (sortBy === 'price-asc') return results.sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') return results.sort((a, b) => b.price - a.price)
     return results
-  }, [categoryProducts, selectedBrands, selectedMaterials, selectedMounts, selectedFinishes, inStockOnly, maxPrice, searchQuery, sortBy])
+  }, [categoryProducts, selectedBrands, selectedMaterials, selectedMounts, selectedFinishes, selectedSpecs, inStockOnly, maxPrice, searchQuery, sortBy])
 
   const lastPage = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE))
   const currentPage = Math.min(page, lastPage)
@@ -229,6 +244,16 @@ export function CatalogInteractiveSection({
     setSelectedMaterials([])
     setSelectedMounts([])
     setSelectedFinishes([])
+    setSelectedSpecs({})
+  }
+
+  const toggleSpec = (facetKey: string, value: string) => {
+    setPage(1)
+    setSelectedSpecs((current) => {
+      const chosen = current[facetKey] ?? []
+      const next = chosen.includes(value) ? chosen.filter((item) => item !== value) : [...chosen, value]
+      return { ...current, [facetKey]: next }
+    })
   }
 
   const recentProducts = useMemo(
@@ -253,7 +278,7 @@ export function CatalogInteractiveSection({
           <div className="mb-12">
             <div className="flex items-end justify-between gap-4 mb-6">
               <div>
-                <h2 className="font-display font-medium text-2xl sm:text-[1.75rem] text-[#292E2B]">
+                <h2 className="font-display font-medium text-2xl sm:text-[1.75rem] text-[#14293D]">
                   Категорії каталогу
                 </h2>
                 <p className="text-sm text-[#737B75] mt-1">
@@ -267,7 +292,7 @@ export function CatalogInteractiveSection({
                 <div
                   key={cat.slug}
                   className={`rounded-[8px] bg-[#FFFFFF] border p-3.5 transition-all flex flex-col justify-between ${
-                    selectedCategory === cat.slug ? 'border-[#292E2B]' : 'border-[#ECEBEB] hover:border-[#7F9083]'
+                    selectedCategory === cat.slug ? 'border-[#14293D]' : 'border-[#ECEBEB] hover:border-[#3C7BA3]'
                   }`}
                 >
                   <button
@@ -280,13 +305,13 @@ export function CatalogInteractiveSection({
                     <div className="aspect-square bg-white flex items-center justify-center overflow-hidden mb-2.5">
                       <img src={cat.imageUrl} alt={cat.title} className="w-3/4 h-3/4 object-contain" />
                     </div>
-                    <p className="font-medium text-xs sm:text-sm text-[#292E2B] leading-snug">
+                    <p className="font-medium text-xs sm:text-sm text-[#14293D] leading-snug">
                       {cat.title}
                     </p>
                   </button>
                   <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#ECEBEB]/70 text-[11px] text-[#737B75]">
                     <span>{cat.count} од.</span>
-                    <Link href={`/c/${cat.slug}`} className="hover:text-[#292E2B] underline">
+                    <Link href={`/c/${cat.slug}`} className="hover:text-[#14293D] underline">
                       Сторінка →
                     </Link>
                   </div>
@@ -305,7 +330,7 @@ export function CatalogInteractiveSection({
               onChange={(e) => { setPage(1); setSearchQuery(e.target.value) }}
               aria-label="Пошук за назвою, брендом або артикулом"
               placeholder="Назва, бренд або артикул"
-              className="w-full px-4 py-2.5 rounded-[6px] bg-white border border-[#ECEBEB] focus:border-[#292E2B] outline-none text-sm"
+              className="w-full px-4 py-2.5 rounded-[6px] bg-white border border-[#ECEBEB] focus:border-[#14293D] outline-none text-sm"
             />
           </div>
 
@@ -317,7 +342,7 @@ export function CatalogInteractiveSection({
                 setPage(1)
                 setSortBy(e.target.value as 'popular' | 'price-asc' | 'price-desc')
               }}
-              className="px-3 py-2 rounded-[6px] bg-white border border-[#ECEBEB] text-[#292E2B]"
+              className="px-3 py-2 rounded-[6px] bg-white border border-[#ECEBEB] text-[#14293D]"
             >
               <option value="popular">За замовчуванням</option>
               <option value="price-asc">Від дешевших до дорожчих</option>
@@ -330,7 +355,7 @@ export function CatalogInteractiveSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <aside className="lg:col-span-3 rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-5 space-y-6">
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-semibold text-sm text-[#292E2B]">Фільтри</h3>
+              <h3 className="font-display font-semibold text-sm text-[#14293D]">Фільтри</h3>
               <button
                 type="button"
                 onClick={() => {
@@ -339,7 +364,7 @@ export function CatalogInteractiveSection({
                   setMaxPrice(maxCatalogPrice)
                   setInStockOnly(false)
                 }}
-                className="text-xs text-[#737B75] hover:text-[#292E2B] underline"
+                className="text-xs text-[#737B75] hover:text-[#14293D] underline"
               >
                 Скинути
               </button>
@@ -359,7 +384,7 @@ export function CatalogInteractiveSection({
                 step={500}
                 value={maxPrice}
                 onChange={(e) => { setPage(1); setMaxPrice(Number(e.target.value)) }}
-                className="w-full accent-[#292E2B]"
+                className="w-full accent-[#14293D]"
               />
             </div>
 
@@ -369,7 +394,7 @@ export function CatalogInteractiveSection({
                 type="checkbox"
                 checked={inStockOnly}
                 onChange={(e) => { setPage(1); setInStockOnly(e.target.checked) }}
-                className="accent-[#292E2B]"
+                className="accent-[#14293D]"
               />
               <span>Лише в наявності</span>
             </label>
@@ -377,13 +402,13 @@ export function CatalogInteractiveSection({
             {/* Категорії */}
             {!initialCategorySlug && (
               <div className="space-y-2 pt-4 border-t border-[#ECEBEB]">
-                <p className="text-xs font-semibold text-[#292E2B]">Категорія</p>
+                <p className="text-xs font-semibold text-[#14293D]">Категорія</p>
                 <div className="space-y-1.5 text-xs">
                   <button
                     type="button"
                     onClick={() => changeCategory('')}
                     className={`block w-full text-left py-1 ${
-                      selectedCategory === '' ? 'font-semibold text-[#292E2B]' : 'text-[#737B75]'
+                      selectedCategory === '' ? 'font-semibold text-[#14293D]' : 'text-[#737B75]'
                     }`}
                   >
                     Усі категорії ({products.length})
@@ -395,8 +420,8 @@ export function CatalogInteractiveSection({
                       onClick={() => changeCategory(c.slug)}
                       className={`block w-full text-left py-1 ${
                         selectedCategory === c.slug
-                          ? 'font-semibold text-[#292E2B]'
-                          : 'text-[#737B75] hover:text-[#292E2B]'
+                          ? 'font-semibold text-[#14293D]'
+                          : 'text-[#737B75] hover:text-[#14293D]'
                       }`}
                     >
                       {c.title} ({c.count})
@@ -409,15 +434,15 @@ export function CatalogInteractiveSection({
             {/* Бренди */}
             {visibleBrands.length > 0 && (
               <div className="space-y-2 pt-4 border-t border-[#ECEBEB]">
-                <p className="text-xs font-semibold text-[#292E2B]">Бренд виробника</p>
+                <p className="text-xs font-semibold text-[#14293D]">Бренд виробника</p>
                 <div className="space-y-1.5 text-xs max-h-44 overflow-y-auto">
                   {visibleBrands.map((br) => (
-                    <label key={br} className="flex items-center gap-2 cursor-pointer text-[#737B75] hover:text-[#292E2B]">
+                    <label key={br} className="flex items-center gap-2 cursor-pointer text-[#737B75] hover:text-[#14293D]">
                       <input
                         type="checkbox"
                         checked={selectedBrands.includes(br)}
                         onChange={() => toggleArr(selectedBrands, br, setSelectedBrands)}
-                        className="accent-[#292E2B]"
+                        className="accent-[#14293D]"
                       />
                       <span>{br}</span>
                     </label>
@@ -431,14 +456,14 @@ export function CatalogInteractiveSection({
               const setSelection = key === 'mount' ? setSelectedMounts : setSelectedFinishes
               return (
                 <fieldset key={key} className="min-w-0 space-y-1.5 border-t border-[#ECEBEB] pt-3 text-xs">
-                  <legend className="pr-2 font-semibold text-[#292E2B]">{label}</legend>
+                  <legend className="pr-2 font-semibold text-[#14293D]">{label}</legend>
                   {values.map((value) => (
                     <label key={value} className="flex items-center gap-2 text-[#737B75]">
                       <input
                         type="checkbox"
                         checked={selection.includes(value)}
                         onChange={() => toggleArr(selection, value, setSelection)}
-                        className="accent-[#292E2B]"
+                        className="accent-[#14293D]"
                       />
                       <span>{value}</span>
                     </label>
@@ -447,18 +472,37 @@ export function CatalogInteractiveSection({
               )
             })}
 
+            {/* Фільтри за характеристиками (свої в кожній категорії) */}
+            {specFacets.map((facet) => (
+              <fieldset key={facet.key} className="min-w-0 space-y-1.5 border-t border-[#ECEBEB] pt-3 text-xs">
+                <legend className="pr-2 font-semibold text-[#14293D]">{facet.label}</legend>
+                {facet.values.map(({ value, count }) => (
+                  <label key={value} className="flex items-center gap-2 cursor-pointer text-[#737B75] hover:text-[#14293D]">
+                    <input
+                      type="checkbox"
+                      checked={(selectedSpecs[facet.key] ?? []).includes(value)}
+                      onChange={() => toggleSpec(facet.key, value)}
+                      className="accent-[#14293D]"
+                    />
+                    <span className="flex-1">{value}</span>
+                    <span className="text-[11px] text-[#9AA3AD]">{count}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+
             {/* Матеріал */}
             {allMaterials.length > 0 && (
               <div className="space-y-2 pt-4 border-t border-[#ECEBEB]">
-                <p className="text-xs font-semibold text-[#292E2B]">Матеріал</p>
+                <p className="text-xs font-semibold text-[#14293D]">Матеріал</p>
                 <div className="space-y-1.5 text-xs">
                   {allMaterials.map((mat) => (
-                    <label key={mat} className="flex items-center gap-2 cursor-pointer text-[#737B75] hover:text-[#292E2B]">
+                    <label key={mat} className="flex items-center gap-2 cursor-pointer text-[#737B75] hover:text-[#14293D]">
                       <input
                         type="checkbox"
                         checked={selectedMaterials.includes(mat)}
                         onChange={() => toggleArr(selectedMaterials, mat, setSelectedMaterials)}
-                        className="accent-[#292E2B]"
+                        className="accent-[#14293D]"
                       />
                       <span>{mat}</span>
                     </label>
@@ -509,7 +553,7 @@ export function CatalogInteractiveSection({
                       aria-current={number === currentPage ? 'page' : undefined}
                       onClick={() => goToPage(number)}
                       className={`size-9 rounded border text-sm ${
-                        number === currentPage ? 'border-[#292E2B] bg-[#292E2B] text-white' : 'border-[#D1D5DB] bg-white hover:border-[#292E2B]'
+                        number === currentPage ? 'border-[#14293D] bg-[#14293D] text-white' : 'border-[#D1D5DB] bg-white hover:border-[#14293D]'
                       }`}
                     >
                       {number}
@@ -531,7 +575,7 @@ export function CatalogInteractiveSection({
             {/* Нещодавно переглянуті товари */}
             {recentProducts.length > 0 && (
               <div className="mt-14 pt-10 border-t border-[#ECEBEB]">
-                <h3 className="font-display font-medium text-xl text-[#292E2B] mb-5">
+                <h3 className="font-display font-medium text-xl text-[#14293D] mb-5">
                   Нещодавно переглянуті вами товари
                 </h3>
                 <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">

@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const reqHeaders = await headers()
     const { user } = await payload.auth({ headers: reqHeaders })
 
-    if (!user) {
+    if (!user || user.role !== 'owner') {
       return NextResponse.json(
         { ok: false, error: 'Необхідна авторизація в адмін-панелі /admin.' },
         { status: 401 },
@@ -23,6 +23,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { ok: false, error: 'Оберіть CSV-файл для імпорту.' },
         { status: 400 },
+      )
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      return NextResponse.json(
+        { ok: false, error: 'Файл завеликий. Максимальний розмір прайсу 5 МБ.' },
+        { status: 413 },
       )
     }
 

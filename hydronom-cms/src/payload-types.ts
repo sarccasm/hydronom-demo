@@ -213,6 +213,8 @@ export interface Product {
   createdAt: string;
 }
 /**
+ * Розділи (Опалення, Сантехніка...) і підкатегорії. Щоб зробити підкатегорію, оберіть «Батьківську категорію».
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -220,9 +222,22 @@ export interface Category {
   id: number;
   title: string;
   slug: string;
+  /**
+   * Порожньо — це розділ верхнього рівня.
+   */
+  parent?: (number | null) | Category;
   description?: string | null;
   imageUrl?: string | null;
   sortOrder?: number | null;
+  /**
+   * Назви характеристик товарів, за якими покупець фільтрує цю категорію, наприклад «Потужність». Порожньо: фільтри підбираються автоматично.
+   */
+  filterSpecs?:
+    | {
+        key: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -484,9 +499,16 @@ export interface ProductsSelect<T extends boolean = true> {
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  parent?: T;
   description?: T;
   imageUrl?: T;
   sortOrder?: T;
+  filterSpecs?:
+    | T
+    | {
+        key?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

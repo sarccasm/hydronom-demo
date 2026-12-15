@@ -11,12 +11,12 @@ import '@/app/(store)/globals.css'
 export const metadata: Metadata = notFoundMetadata
 
 export default async function RootNotFound() {
-  const { products } = await getStorefrontCatalogData()
+  const { products, categoryTree } = await getStorefrontCatalogData()
   return (
     <html lang="uk">
-      <body className="antialiased selection:bg-[#7F9083]/25">
+      <body className="antialiased selection:bg-[#3C7BA3]/25">
         <StoreProvider>
-          <StoreShell allProducts={products}>
+          <StoreShell allProducts={products} categoryTree={categoryTree}>
             <NotFoundPage />
           </StoreShell>
         </StoreProvider>

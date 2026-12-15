@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { APIError, type CollectionConfig } from 'payload'
+import { isOwner } from '../lib/access'
 import { releaseOrderStock } from '../lib/order-stock'
 import { syncOrderWithTelegram } from '../lib/telegram-sync'
 
@@ -25,9 +26,9 @@ export const Orders: CollectionConfig = {
   },
   access: {
     // Читати список усіх замовлень можуть тільки авторизовані менеджери/власник в /admin
-    read: ({ req }) => Boolean(req.user),
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
+    read: isOwner,
+    create: isOwner,
+    update: isOwner,
     delete: ({ req }) => req.user?.role === 'owner',
   },
   hooks: {

@@ -2,6 +2,8 @@ export interface ParsedCsvProductRow {
   sku: string
   title: string
   price: number
+  /** Стара ціна для акцій. undefined — колонки немає в файлі; null — колонка є, але порожня (акцію знято). */
+  oldPrice?: number | null
   inStock: boolean
   category: string
   brand: string
@@ -31,6 +33,10 @@ const HEADER_ALIASES: Record<string, string> = {
   ціна: 'price',
   роздрібна_ціна: 'price',
   вартість: 'price',
+
+  old_price: 'old_price',
+  стара_ціна: 'old_price',
+  ціна_до_знижки: 'old_price',
 
   in_stock: 'in_stock',
   instock: 'in_stock',
@@ -73,6 +79,7 @@ const KNOWN_MAPPED_KEYS = new Set([
   'sku',
   'title',
   'price',
+  'old_price',
   'in_stock',
   'category',
   'brand',
@@ -83,6 +90,14 @@ const KNOWN_MAPPED_KEYS = new Set([
   'image_url',
   'description',
 ])
+
+/**
+ * Шлях категорії в CSV: «Опалення > Котли». Розділювач — «>» або «»».
+ * Один елемент означає категорію верхнього рівня.
+ */
+export function splitCategoryPath(raw: string): string[] {
+  return raw.split(/\s*[>»]\s*/).map((part) => part.trim()).filter(Boolean)
+}
 
 function detectDelimiter(text: string): ',' | ';' {
   let inQuotes = false
@@ -191,6 +206,7 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
   const idxSku = mappedHeaders.indexOf('sku')
   const idxTitle = mappedHeaders.indexOf('title')
   const idxPrice = mappedHeaders.indexOf('price')
+  const idxOldPrice = mappedHeaders.indexOf('old_price')
   const idxStock = mappedHeaders.indexOf('in_stock')
   const idxCategory = mappedHeaders.indexOf('category')
   const idxBrand = mappedHeaders.indexOf('brand')
@@ -218,6 +234,13 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
     const rawPriceStr = (row[idxPrice] ?? '0').trim().replace(/\s+/g, '').replace(',', '.')
     const price = Math.round((Number(rawPriceStr) || 0) * 100) / 100
     if (price < 0) continue
+
+    let oldPrice: number | null | undefined
+    if (idxOldPrice !== -1) {
+      const rawOld = (row[idxOldPrice] ?? '').trim().replace(/\s+/g, '').replace(',', '.')
+      const parsedOld = Math.round((Number(rawOld) || 0) * 100) / 100
+      oldPrice = parsedOld > price ? parsedOld : null
+    }
 
     const inStock = idxStock !== -1 ? parseInStockFlag(row[idxStock] ?? '') : true
     const category = (idxCategory !== -1 && row[idxCategory] ? row[idxCategory] : 'Каталог').trim()
@@ -257,6 +280,7 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
       sku,
       title,
       price,
+      oldPrice,
       inStock,
       category,
       brand,

@@ -31,7 +31,7 @@ export function ProductDetailActions({ product }: { product: StorefrontProduct }
   return (
     <div className="space-y-6">
       <div className="flex items-end gap-3">
-        <span className="font-display font-semibold text-3xl text-[#292E2B]">
+        <span className="font-display font-semibold text-3xl text-[#14293D]">
           {formatUah(selected.price)}
         </span>
         {product.oldPrice && product.oldPrice > product.price && (
@@ -45,7 +45,7 @@ export function ProductDetailActions({ product }: { product: StorefrontProduct }
       {options.some((option) => option.finish) && (
       <div>
         <p className="text-xs text-[#737B75] mb-2">
-          Колір / Покриття: <strong className="text-[#292E2B]">{selected.finish}</strong>
+          Колір / Покриття: <strong className="text-[#14293D]">{selected.finish}</strong>
         </p>
         <div className="flex flex-wrap gap-2">
           {options.map((option) => (
@@ -59,8 +59,8 @@ export function ProductDetailActions({ product }: { product: StorefrontProduct }
               }}
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
                 selected === option
-                  ? 'border-[#292E2B] bg-[#292E2B] text-white'
-                  : 'border-[#ECEBEB] bg-white text-[#292E2B] hover:border-[#7F9083]'
+                  ? 'border-[#14293D] bg-[#14293D] text-white'
+                  : 'border-[#ECEBEB] bg-white text-[#14293D] hover:border-[#3C7BA3]'
               }`}
             >
               <span
@@ -119,7 +119,7 @@ export function ProductDetailActions({ product }: { product: StorefrontProduct }
               quantity,
             )
           }
-          className="flex-1 min-w-[190px] h-11 px-6 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] disabled:bg-[#ECEBEB] disabled:text-[#737B75] text-white text-sm font-medium transition-colors"
+          className="flex-1 min-w-[190px] h-11 px-6 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] disabled:bg-[#ECEBEB] disabled:text-[#737B75] text-white text-sm font-medium transition-colors"
         >
           {selected.available ? 'Додати у кошик' : 'Немає в наявності'}
         </button>
@@ -129,8 +129,8 @@ export function ProductDetailActions({ product }: { product: StorefrontProduct }
           onClick={() => toggleWishlist(product.sku)}
           className={`h-11 px-4 rounded-[6px] border text-xs font-medium transition-colors ${
             isWished
-              ? 'border-[#292E2B] bg-[#292E2B] text-white'
-              : 'border-[#ECEBEB] bg-white text-[#292E2B]'
+              ? 'border-[#14293D] bg-[#14293D] text-white'
+              : 'border-[#ECEBEB] bg-white text-[#14293D]'
           }`}
         >
           {isWished ? '♥ В обраному' : '♡ В обране'}
@@ -141,8 +141,8 @@ export function ProductDetailActions({ product }: { product: StorefrontProduct }
           onClick={() => toggleCompare(product.sku)}
           className={`h-11 px-4 rounded-[6px] border text-xs font-medium transition-colors ${
             isCompared
-              ? 'border-[#7F9083] bg-[#7F9083] text-white'
-              : 'border-[#ECEBEB] bg-white text-[#292E2B]'
+              ? 'border-[#3C7BA3] bg-[#3C7BA3] text-white'
+              : 'border-[#ECEBEB] bg-white text-[#14293D]'
           }`}
         >
           {isCompared ? '⇄ У порівнянні' : '⇄ Порівняти'}

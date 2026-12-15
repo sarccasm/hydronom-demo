@@ -14,6 +14,7 @@ import { Orders } from './collections/Orders'
 import { Products } from './collections/Products'
 import { Users } from './collections/Users'
 import { autoSeedIfDatabaseEmpty } from './lib/csv-importer'
+import { ensureOwnerFromEnv } from './lib/owner-bootstrap'
 import { startOrderMaintenance } from './lib/order-maintenance'
 import { resolvePayloadSecret } from './lib/security-config'
 import { initTelegramOrderBot } from './lib/telegram-sync'
@@ -23,10 +24,15 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  routes: {
+    // Адреса адмінки не публічна: /admin більше не існує. Папка app/(payload)/panel-7h2q9k має збігатися з цим шляхом.
+    admin: '/panel-7h2q9k',
+  },
   admin: {
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
+      importMapFile: path.resolve(dirname, 'app/(payload)/panel-7h2q9k/importMap.js'),
     },
     meta: {
       titleSuffix: '— Hydronom CRM & Адмінка',
@@ -40,6 +46,8 @@ export default buildConfig({
     fallbackLanguage: 'uk',
   },
   collections: [Orders, Products, Categories, Brands, Media, Users],
+  // Публічний REST не вкладає зв'язки глибше за 3 рівні: захист від важких запитів.
+  maxDepth: 3,
   editor: lexicalEditor(),
   secret: resolvePayloadSecret(),
   typescript: {
@@ -56,6 +64,7 @@ export default buildConfig({
   }),
   sharp,
   onInit: async (payload) => {
+    await ensureOwnerFromEnv(payload)
     await autoSeedIfDatabaseEmpty(payload)
     await initTelegramOrderBot(payload)
     startOrderMaintenance(payload)

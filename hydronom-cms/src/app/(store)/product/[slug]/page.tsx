@@ -88,15 +88,15 @@ export default async function ProductDetailPage({ params }: Props) {
 
       {/* Хлібні крихти */}
       <nav aria-label="Навігаційний шлях" className="text-xs text-[#737B75] flex flex-wrap items-center gap-2 mb-6">
-        <Link href="/" className="hover:text-[#292E2B]">
+        <Link href="/" className="hover:text-[#14293D]">
           Головна
         </Link>
         <span>/</span>
-        <Link href={`/c/${product.categorySlug}`} className="hover:text-[#292E2B]">
+        <Link href={`/c/${product.categorySlug}`} className="hover:text-[#14293D]">
           {product.categoryTitle}
         </Link>
         <span>/</span>
-        <span className="text-[#292E2B] font-medium">{product.title}</span>
+        <span className="text-[#14293D] font-medium">{product.title}</span>
       </nav>
 
       {/* Основна картка товару */}
@@ -112,20 +112,20 @@ export default async function ProductDetailPage({ params }: Props) {
         <div className="lg:col-span-6 space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="px-2.5 py-1 rounded-[4px] bg-[#FFFFFF] border border-[#ECEBEB] font-medium text-[#292E2B]">
+              <span className="px-2.5 py-1 rounded-[4px] bg-[#FFFFFF] border border-[#ECEBEB] font-medium text-[#14293D]">
                 {product.brandTitle}
               </span>
               <span className="text-[#737B75] font-mono">Артикул: {product.sku}</span>
               <span
                 className={`font-medium ${
-                  product.inStock ? 'text-[#7F9083]' : 'text-[#737B75]'
+                  product.inStock ? 'text-[#3C7BA3]' : 'text-[#737B75]'
                 }`}
               >
                 {product.inStock ? '● В наявності' : '○ Під замовлення'}
               </span>
             </div>
 
-            <h1 className="font-display font-semibold text-2xl sm:text-3xl text-[#292E2B]">
+            <h1 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">
               {product.title}
             </h1>
           </div>
@@ -140,14 +140,14 @@ export default async function ProductDetailPage({ params }: Props) {
 
           {/* Таблиця технічних характеристик */}
           <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-5 space-y-3">
-            <h2 className="font-display font-medium text-base text-[#292E2B]">
+            <h2 className="font-display font-medium text-base text-[#14293D]">
               Технічні характеристики
             </h2>
             <dl className="divide-y divide-[#ECEBEB] text-xs sm:text-sm">
               {allSpecs.map((spec) => (
                 <div key={spec.key} className="py-2.5 flex justify-between gap-4">
                   <dt className="text-[#737B75]">{spec.key}</dt>
-                  <dd className="font-medium text-[#292E2B] text-right">{spec.value}</dd>
+                  <dd className="font-medium text-[#14293D] text-right">{spec.value}</dd>
                 </div>
               ))}
             </dl>
@@ -155,11 +155,11 @@ export default async function ProductDetailPage({ params }: Props) {
 
           <div className="rounded-[8px] bg-[#ECEBEB]/55 p-4 text-xs text-[#737B75] space-y-1">
             <p>
-              <strong className="text-[#292E2B]">Шоурум у Чернівцях:</strong> {STORE_INFO.address} (
+              <strong className="text-[#14293D]">Шоурум у Чернівцях:</strong> {STORE_INFO.address} (
               {STORE_INFO.schedule})
             </p>
             <p>
-              <strong className="text-[#292E2B]">Доставка по Україні:</strong> Нова Пошта (відділення,
+              <strong className="text-[#14293D]">Доставка по Україні:</strong> Нова Пошта (відділення,
               поштомат, кур&apos;єр) з перевіркою перед відправкою.
             </p>
           </div>
@@ -169,7 +169,7 @@ export default async function ProductDetailPage({ params }: Props) {
       {/* Схожі / Сумісні товари (Cross-sell) */}
       {related.length > 0 && (
         <section className="mt-16 pt-12 border-t border-[#ECEBEB]">
-          <h2 className="font-display font-medium text-2xl text-[#292E2B] mb-6">
+          <h2 className="font-display font-medium text-2xl text-[#14293D] mb-6">
             З цим товаром також обирають
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">

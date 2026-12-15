@@ -34,8 +34,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
+  const staticPages = [
+    '/katalog', '/akcii', '/brendy', '/pro-kompaniyu', '/dostavka-ta-oplata',
+    '/harantiya', '/kontakty', '/dlya-profesionaliv',
+  ]
+
   return [
     { url: siteUrl + '/' },
+    ...staticPages.map((path) => ({ url: siteUrl + path })),
     ...entries(products.docs, '/product/'),
     ...entries(categories.docs, '/c/'),
   ]

@@ -11,6 +11,9 @@ export const Users: CollectionConfig = {
     plural: 'Користувачі (Адміни / Менеджери)',
   },
   auth: {
+    // Після 5 невдалих спроб входу обліковий запис блокується на 15 хвилин.
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
     cookies: {
       secure: shouldUseSecureCookies(),
       sameSite: 'Lax',
@@ -22,6 +25,7 @@ export const Users: CollectionConfig = {
     defaultColumns: ['email', 'name', 'role', 'createdAt'],
   },
   access: {
+    admin: isOwner,
     read: ({ req }) => Boolean(req.user),
     create: ({ req }) => req.user?.role === 'owner',
     update: ({ req, id }) => req.user?.role === 'owner' || req.user?.id === id,
