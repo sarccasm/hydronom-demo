@@ -17,6 +17,7 @@ import { autoSeedIfDatabaseEmpty } from './lib/csv-importer'
 import { startOrderMaintenance } from './lib/order-maintenance'
 import { resolvePayloadSecret } from './lib/security-config'
 import { initTelegramOrderBot } from './lib/telegram-sync'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -45,6 +46,9 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: sqliteAdapter({
+    migrationDir: path.resolve(dirname, 'migrations'),
+    // У продакшені таблиці створюють і оновлюють міграції; у розробці Payload робить це сам.
+    prodMigrations: migrations,
     transactionOptions: {},
     client: {
       url: process.env.DATABASE_URI || 'file:./data/hydronom.db',
