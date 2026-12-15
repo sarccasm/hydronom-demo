@@ -100,8 +100,10 @@ export async function fetchNpWarehouses(
   signal: AbortSignal,
 ) {
   const list = await lookup<NpWarehouseOption>('warehouse', query, city, type === 'postomat', signal)
-  return list.filter((warehouse) => {
+  const items = list.filter((warehouse) => {
     const isPostomat = warehouse.CategoryOfWarehouse === 'Postomat' || /поштомат/i.test(warehouse.Description)
     return type === 'postomat' ? isPostomat : !isPostomat
   })
+  // Скільки пунктів іншого типу знайшлося в цьому ж запиті (для підказки «є ще поштомати»).
+  return { items, otherCount: list.length - items.length }
 }
