@@ -9,6 +9,7 @@ import {
   type CategoryNode,
   type FlatCategory,
 } from './category-tree'
+import { catalogCache } from './catalog-cache'
 import { getFaucetMount, getPurchaseOptions, type PurchaseOption } from './product-options'
 
 export interface StorefrontProduct {
@@ -133,7 +134,7 @@ function mapFlatCategory(raw: Record<string, unknown>): FlatCategory {
   }
 }
 
-export const getStorefrontCatalogData = cache(async (): Promise<{
+const loadStorefrontCatalogData = async (): Promise<{
   products: StorefrontProduct[]
   categories: StorefrontCategory[]
   categoryTree: CategoryNode[]
@@ -191,7 +192,17 @@ export const getStorefrontCatalogData = cache(async (): Promise<{
     categoryTree,
     brands: Array.from(brandSet).sort((a, b) => a.localeCompare(b, 'uk')),
   }
-})
+}
+
+type StorefrontCatalogData = Awaited<ReturnType<typeof loadStorefrontCatalogData>>
+
+/**
+ * Каталог читається з бази не частіше ніж раз на 30 секунд і скидається при будь-якій зміні в адмінці.
+ * Без цього кожен перегляд сторінки вантажив би всі товари з бази.
+ */
+export const getStorefrontCatalogData = cache(() =>
+  catalogCache<StorefrontCatalogData>().get(loadStorefrontCatalogData),
+)
 
 /** Дані сторінки категорії: вузол дерева, хлібні крихти й товари з усього піддерева. */
 export async function getCategoryPageData(slug: string): Promise<{

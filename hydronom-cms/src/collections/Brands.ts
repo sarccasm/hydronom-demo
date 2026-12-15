@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isOwner } from '../lib/access'
+import { invalidateCatalogHook } from '../lib/catalog-cache'
 import { slugifyUa } from '../lib/slugify'
 
 export const Brands: CollectionConfig = {
@@ -20,6 +21,8 @@ export const Brands: CollectionConfig = {
     delete: ({ req }) => req.user?.role === 'owner',
   },
   hooks: {
+    afterChange: [invalidateCatalogHook],
+    afterDelete: [invalidateCatalogHook],
     beforeValidate: [
       ({ data }) => {
         if (data && data.title && !data.slug) {

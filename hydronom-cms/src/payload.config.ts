@@ -46,6 +46,8 @@ export default buildConfig({
     fallbackLanguage: 'uk',
   },
   collections: [Orders, Products, Categories, Brands, Media, Users],
+  // Публічний REST не вкладає зв'язки глибше за 3 рівні: захист від важких запитів.
+  maxDepth: 3,
   editor: lexicalEditor(),
   secret: resolvePayloadSecret(),
   typescript: {

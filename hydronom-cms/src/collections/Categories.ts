@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 import { isOwner } from '../lib/access'
+import { invalidateCatalogHook } from '../lib/catalog-cache'
 import { slugifyUa } from '../lib/slugify'
 
 const MAX_TREE_DEPTH = 8
@@ -24,6 +25,8 @@ export const Categories: CollectionConfig = {
     delete: ({ req }) => req.user?.role === 'owner',
   },
   hooks: {
+    afterChange: [invalidateCatalogHook],
+    afterDelete: [invalidateCatalogHook],
     beforeValidate: [
       async ({ data, req, originalDoc }) => {
         if (data && data.title && !data.slug) {

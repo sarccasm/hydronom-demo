@@ -1,6 +1,7 @@
 import path from 'node:path'
 import type { CollectionConfig } from 'payload'
 import { isOwner } from '../lib/access'
+import { invalidateCatalogHook } from '../lib/catalog-cache'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -12,6 +13,10 @@ export const Media: CollectionConfig = {
     group: 'Каталог магазину',
     useAsTitle: 'alt',
   },
+  hooks: {
+    afterChange: [invalidateCatalogHook],
+    afterDelete: [invalidateCatalogHook],
+  },
   access: {
     read: () => true,
     create: isOwner,
@@ -20,7 +25,8 @@ export const Media: CollectionConfig = {
   },
   upload: {
     staticDir: path.resolve(process.cwd(), 'media'),
-    mimeTypes: ['image/*'],
+    // Без SVG: у ньому може бути скрипт, який виконається на вашому домені.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
     formatOptions: {
       format: 'webp',
       options: { quality: 86 },

@@ -9,6 +9,7 @@ import {
 } from '../src/lib/category-tree.ts'
 import { parseCsvProducts, splitCategoryPath } from '../src/lib/csv-parser.ts'
 import { buildSpecFacets, matchesSpecSelection } from '../src/lib/spec-facets.ts'
+import { createSingleFlightCache, TtlCache } from '../src/lib/ttl-cache.ts'
 
 const cat = (id: number, title: string, slug: string, parentId: number | null, sortOrder = 100): FlatCategory => ({
   id, title, slug, description: '', imageUrl: '', sortOrder, parentId, filterSpecs: [],
@@ -114,5 +115,36 @@ describe('CSV: категорії та стара ціна', () => {
   it('додаткові колонки лишаються характеристиками товару', () => {
     const [row] = parseCsvProducts('id,title,price,Потужність\nA1,Котел,100,24 кВт\n')
     assert.deepEqual(row.extraSpecs, [{ key: 'Потужність', value: '24 кВт' }])
+  })
+})
+
+describe('короткий кеш', () => {
+  it('TtlCache віддає значення до кінця терміну і прибирає зайве', () => {
+    const cache = new TtlCache<number>(1000, 2)
+    cache.set('a', 1, 0)
+    assert.equal(cache.get('a', 999), 1)
+    assert.equal(cache.get('a', 1000), undefined)
+    cache.set('x', 1, 0); cache.set('y', 2, 0); cache.set('z', 3, 0)
+    assert.equal(cache.get('x', 1), undefined)
+    assert.equal(cache.get('z', 1), 3)
+  })
+
+  it('об’єднує паралельні запити в один', async () => {
+    let calls = 0
+    const cache = createSingleFlightCache<number>(1000)
+    const load = async () => { calls += 1; await new Promise((r) => setTimeout(r, 10)); return calls }
+    const results = await Promise.all([cache.get(load), cache.get(load), cache.get(load)])
+    assert.deepEqual(results, [1, 1, 1])
+    assert.equal(calls, 1)
+    assert.equal(await cache.get(load), 1)
+  })
+
+  it('після invalidate читає заново, а застарілий результат не кешується', async () => {
+    let n = 0
+    const cache = createSingleFlightCache<number>(10_000)
+    const slow = cache.get(async () => { await new Promise((r) => setTimeout(r, 20)); return ++n })
+    cache.invalidate()
+    await slow
+    assert.equal(await cache.get(async () => ++n), 2)
   })
 })

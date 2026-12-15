@@ -26,6 +26,13 @@ export async function POST(request: Request) {
       )
     }
 
+    if (file.size > 5 * 1024 * 1024) {
+      return NextResponse.json(
+        { ok: false, error: 'Файл завеликий. Максимальний розмір прайсу 5 МБ.' },
+        { status: 413 },
+      )
+    }
+
     const buffer = await file.arrayBuffer()
     let csvText = ''
     try {

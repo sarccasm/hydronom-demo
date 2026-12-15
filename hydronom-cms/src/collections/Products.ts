@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isOwner } from '../lib/access'
+import { invalidateCatalogHook } from '../lib/catalog-cache'
 import { faucetMountLabels } from '../lib/product-options'
 import { slugifyUa } from '../lib/slugify'
 
@@ -22,6 +23,8 @@ export const Products: CollectionConfig = {
     delete: isOwner,
   },
   hooks: {
+    afterChange: [invalidateCatalogHook],
+    afterDelete: [invalidateCatalogHook],
     beforeValidate: [
       ({ data }) => {
         if (data && data.title && !data.slug) {
