@@ -310,9 +310,15 @@ export function StoreShell({
           </div>
 
           <div className="space-y-2">
-            <p className="font-medium text-[#292E2B]">Керування магазином</p>
-            <Link href="/admin" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
-              Вхід у CRM / Адмін-панель (/admin) →
+            <p className="font-medium text-[#292E2B]">Інформація</p>
+            <Link href="/oferta" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+              Публічна оферта
+            </Link>
+            <Link href="/politika-konfidentsiynosti" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+              Політика конфіденційності
+            </Link>
+            <Link href="/povernennya" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+              Обмін, повернення і гарантія
             </Link>
             <Link href="/sitemap.xml" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
               Карта сайту (sitemap.xml)
@@ -779,6 +785,14 @@ export function StoreShell({
                   {submitError}
                 </div>
               )}
+
+              <p className="text-xs text-[#737B75]">
+                Натискаючи «Підтвердити замовлення», ви погоджуєтесь з{' '}
+                <Link href="/oferta" className="underline hover:text-[#292E2B]">офертою</Link> та{' '}
+                <Link href="/politika-konfidentsiynosti" className="underline hover:text-[#292E2B]">
+                  політикою конфіденційності
+                </Link>.
+              </p>
 
               <div className="pt-3 border-t border-[#ECEBEB] flex flex-wrap items-center justify-between gap-4">
                 <div>

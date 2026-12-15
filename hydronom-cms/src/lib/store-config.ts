@@ -23,6 +23,9 @@ export const OWNER_PAYMENT_DETAILS = {
   purpose: 'Оплата за товар',
 } as const
 
+/** Поки тексти оферти, конфіденційності й повернення не погоджені, на сторінках показується позначка. Після погодження поставте false. */
+export const LEGAL_DRAFT_NOTICE = true
+
 export const COLOR_SWATCHES: Record<string, string> = {
   Хром: '#D1D5DB',
   'Нержавіюча сталь': '#9CA3AF',
