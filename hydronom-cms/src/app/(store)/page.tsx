@@ -22,14 +22,14 @@ const HERO_SLIDES: HeroSlide[] = [
     text: 'Котли, радіатори, бойлери й арматура для надійного тепла в будинку.',
     href: '/c/opalennya',
     cta: 'Обрати обладнання',
-    image: '/assets/photo-heating-boiler.jpg',
+    image: '/assets/ph-kotly-1.jpg',
   },
   {
     title: 'Чиста вода без компромісів',
     text: 'Фільтри, зворотний осмос і насоси для стабільного водопостачання.',
     href: '/c/vodoochyshchennya',
     cta: 'Переглянути розділ',
-    image: '/assets/photo-filter.jpg',
+    image: '/assets/ph-filtry-1.jpg',
   },
 ]
 
