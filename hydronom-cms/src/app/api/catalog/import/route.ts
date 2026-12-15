@@ -1,0 +1,48 @@
+import configPromise from '@payload-config'
+import { headers } from 'next/headers'
+import { NextResponse } from 'next/server'
+import { getPayload } from 'payload'
+import { importProductsFromCsvText } from '@/lib/csv-importer'
+
+export async function POST(request: Request) {
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const reqHeaders = await headers()
+    const { user } = await payload.auth({ headers: reqHeaders })
+
+    if (!user) {
+      return NextResponse.json(
+        { ok: false, error: 'Необхідна авторизація в адмін-панелі /admin.' },
+        { status: 401 },
+      )
+    }
+
+    const formData = await request.formData()
+    const file = formData.get('file')
+    if (!(file instanceof File)) {
+      return NextResponse.json(
+        { ok: false, error: 'Оберіть CSV-файл для імпорту.' },
+        { status: 400 },
+      )
+    }
+
+    const buffer = await file.arrayBuffer()
+    let csvText = ''
+    try {
+      csvText = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
+    } catch {
+      csvText = new TextDecoder('windows-1251').decode(buffer)
+    }
+
+    const report = await importProductsFromCsvText(payload, csvText)
+    return NextResponse.json({ ok: true, report })
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Не вдалося імпортувати CSV-файл.',
+      },
+      { status: 400 },
+    )
+  }
+}
