@@ -53,8 +53,8 @@ export function StoreShell({
   const [lastName, setLastName] = useState('')
   const [firstName, setFirstName] = useState('')
   const [deliveryType, setDeliveryType] = useState<'branch' | 'postomat' | 'courier' | 'pickup'>('branch')
-  const [cityQuery, setCityQuery] = useState('м. Чернівці, Чернівецька обл.')
-  const [cityRef, setCityRef] = useState('e221d642-391c-11dd-90d9-001a92567626')
+  const [cityQuery, setCityQuery] = useState('')
+  const [cityRef, setCityRef] = useState('')
   const [cityOptions, setCityOptions] = useState<NpSettlementOption[]>([])
   const [showCityDropdown, setShowCityDropdown] = useState(false)
 
