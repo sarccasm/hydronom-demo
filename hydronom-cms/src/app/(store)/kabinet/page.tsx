@@ -5,6 +5,8 @@ import { Breadcrumbs } from '@/components/store/Breadcrumbs'
 import { MyOrders } from '@/components/store/MyOrders'
 import { STORE_INFO } from '@/lib/store-config'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Особистий кабінет',
   robots: { index: false, follow: false },

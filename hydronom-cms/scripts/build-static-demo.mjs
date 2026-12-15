@@ -135,7 +135,7 @@ try {
     collectAll('brands'),
   ])
   const routes = [
-    '/', '/katalog/', '/akcii/', '/brendy/', '/obrane/', '/poshuk/', '/pro-kompaniyu/', '/dostavka-ta-oplata/',
+    '/', '/katalog/', '/akcii/', '/brendy/', '/obrane/', '/kabinet/', '/poshuk/', '/pro-kompaniyu/', '/dostavka-ta-oplata/',
     '/harantiya/', '/kontakty/', '/dlya-profesionaliv/', '/oferta/', '/politika-konfidentsiynosti/', '/povernennya/',
     ...categories.map((item) => `/c/${encodeURIComponent(item.slug)}/`),
     ...products.map((item) => `/product/${encodeURIComponent(item.slug)}/`),
