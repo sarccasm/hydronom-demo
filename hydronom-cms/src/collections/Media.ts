@@ -1,5 +1,6 @@
 import path from 'node:path'
 import type { CollectionConfig } from 'payload'
+import { isOwner } from '../lib/access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -13,9 +14,9 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: isOwner,
+    update: isOwner,
+    delete: isOwner,
   },
   upload: {
     staticDir: path.resolve(process.cwd(), 'media'),

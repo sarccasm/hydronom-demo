@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isOwner } from '../lib/access'
 import { faucetMountLabels } from '../lib/product-options'
 import { slugifyUa } from '../lib/slugify'
 
@@ -16,9 +17,9 @@ export const Products: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: isOwner,
+    update: isOwner,
+    delete: isOwner,
   },
   hooks: {
     beforeValidate: [

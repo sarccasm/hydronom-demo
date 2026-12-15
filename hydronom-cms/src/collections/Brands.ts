@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isOwner } from '../lib/access'
 import { slugifyUa } from '../lib/slugify'
 
 export const Brands: CollectionConfig = {
@@ -14,8 +15,8 @@ export const Brands: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
+    create: isOwner,
+    update: isOwner,
     delete: ({ req }) => req.user?.role === 'owner',
   },
   hooks: {

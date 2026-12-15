@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const reqHeaders = await headers()
     const { user } = await payload.auth({ headers: reqHeaders })
 
-    if (!user) {
+    if (!user || user.role !== 'owner') {
       return NextResponse.json(
         { ok: false, error: 'Необхідна авторизація в адмін-панелі /admin.' },
         { status: 401 },

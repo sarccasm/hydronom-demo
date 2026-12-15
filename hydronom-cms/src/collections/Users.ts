@@ -22,6 +22,7 @@ export const Users: CollectionConfig = {
     defaultColumns: ['email', 'name', 'role', 'createdAt'],
   },
   access: {
+    admin: isOwner,
     read: ({ req }) => Boolean(req.user),
     create: ({ req }) => req.user?.role === 'owner',
     update: ({ req, id }) => req.user?.role === 'owner' || req.user?.id === id,
