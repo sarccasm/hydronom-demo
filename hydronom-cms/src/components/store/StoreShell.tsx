@@ -60,6 +60,7 @@ export function StoreShell({
 
   const [destination, setDestination] = useState('')
   const [warehouses, setWarehouses] = useState<NpWarehouseOption[]>([])
+  const [warehouseOther, setWarehouseOther] = useState(0)
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false)
 
   const [paymentMethod, setPaymentMethod] = useState<'iban' | 'cod'>('iban')
@@ -98,8 +99,10 @@ export function StoreShell({
     const controller = new AbortController()
     const timer = setTimeout(() => {
       fetchNpWarehouses(cityRef, destination, deliveryType, controller.signal)
-        .then((list) => {
-          if (!controller.signal.aborted) setWarehouses(list)
+        .then(({ items, otherCount }) => {
+          if (controller.signal.aborted) return
+          setWarehouses(items)
+          setWarehouseOther(otherCount)
         })
         .catch(() => {
           if (!controller.signal.aborted) setWarehouseLookupFailed(true)
@@ -119,7 +122,7 @@ export function StoreShell({
     setCityNotFound(false)
     setShowCityDropdown(false)
     setDestination('')
-    setWarehouses([])
+    setWarehouses([]); setWarehouseOther(0)
     setWarehouseLookupFailed(false)
   }
 
@@ -555,7 +558,7 @@ export function StoreShell({
                       onClick={() => {
                         setDeliveryType(opt.id)
                         setDestination('')
-                        setWarehouses([])
+                        setWarehouses([]); setWarehouseOther(0)
                         setWarehouseLookupFailed(false)
                         setShowWarehouseDropdown(false)
                       }}
@@ -605,12 +608,11 @@ export function StoreShell({
                                 setShowCityDropdown(false)
                                 setCityLookupFailed(false)
                                 setWarehouseLookupFailed(false)
-                                setWarehouses([])
+                                setWarehouses([]); setWarehouseOther(0)
                               }}
                               className="w-full text-left px-3 py-2 hover:bg-[#F7F8F6] flex justify-between"
                             >
                               <span>{c.Present}</span>
-                              <span className="text-[#737B75]">{c.Warehouses} відд.</span>
                             </button>
                           ))}
                         </div>
@@ -632,7 +634,7 @@ export function StoreShell({
                         onFocus={() => deliveryType !== 'courier' && setShowWarehouseDropdown(true)}
                         onChange={(e) => {
                           setDestination(e.target.value)
-                          setWarehouses([])
+                          setWarehouses([]); setWarehouseOther(0)
                           setWarehouseLookupFailed(false)
                           if (deliveryType !== 'courier') setShowWarehouseDropdown(true)
                         }}
@@ -646,6 +648,11 @@ export function StoreShell({
                       {warehouseLookupFailed && (
                         <p role="status" className="mt-1 text-xs text-[#737B75]">
                           Підказки недоступні. Вкажіть номер або адресу пункту вручну.
+                        </p>
+                      )}
+                      {deliveryType === 'branch' && warehouseOther > 0 && (
+                        <p role="status" className="mt-1 text-xs text-[#737B75]">
+                          {warehouses.length === 0 ? 'Відділень тут немає, але є' : 'Є також'} поштомати ({warehouseOther}): оберіть «НП Поштомат».
                         </p>
                       )}
                       {showWarehouseDropdown && deliveryType !== 'courier' && warehouses.length > 0 && (
