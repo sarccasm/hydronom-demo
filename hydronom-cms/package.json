@@ -12,6 +12,7 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "typecheck": "tsc --noEmit",
+    "demo:static": "node scripts/build-static-demo.mjs",
     "test": "node --experimental-strip-types --test test/*.test.ts"
   },
   "engines": {

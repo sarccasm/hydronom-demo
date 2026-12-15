@@ -2,6 +2,11 @@ import { withPayload } from '@payloadcms/next/withPayload'
 
 const isProduction = process.env.NODE_ENV === 'production'
 
+// Статична демонстраційна версія для GitHub Pages (див. scripts/build-static-demo.mjs).
+// Збирається окремо від робочого сайту: інша адреса, окрема тека збірки.
+const isStaticDemo = process.env.DEMO_STATIC === 'true'
+const demoBasePath = process.env.DEMO_BASE_PATH ?? '/hydronom-demo/preview'
+
 /** Заголовки безпеки для всіх відповідей. */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -16,6 +21,11 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_BASE_PATH: isStaticDemo ? demoBasePath : '',
+    NEXT_PUBLIC_DEMO: isStaticDemo ? 'true' : 'false',
+  },
+  ...(isStaticDemo ? { basePath: demoBasePath, trailingSlash: true, distDir: '.next-demo' } : {}),
   images: {
     unoptimized: true,
   },
