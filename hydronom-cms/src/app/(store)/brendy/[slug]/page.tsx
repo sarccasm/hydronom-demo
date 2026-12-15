@@ -31,7 +31,7 @@ export default async function BrandPage({ params }: Props) {
 
   return (
     <div className="pt-8">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <Breadcrumbs items={[{ label: 'Бренди', href: '/brendy' }, { label: title }]} />
         <h1 className="mt-4 font-display font-semibold text-3xl text-[#14293D]">{title}</h1>
         <p className="mt-1 text-xs text-[#737B75]">{brandProducts.length} товарів</p>

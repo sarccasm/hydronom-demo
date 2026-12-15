@@ -25,7 +25,7 @@ export function SearchResults({
 
   return (
     <>
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <h1 className="mt-4 font-display font-semibold text-3xl text-[#14293D]">
           {query ? `Результати пошуку: «${query}»` : 'Пошук по каталогу'}
         </h1>

@@ -4,7 +4,7 @@ export const STORE_INFO = {
   city: 'м. Чернівці',
   address: 'вул. Шухевича, 7, 58000',
   fullAddress: 'м. Чернівці, вул. Шухевича, 7',
-  schedule: 'Пн–Сб: 09:00–18:00',
+  schedule: 'Пн–Сб 9:00–18:00, Нд 10:00–15:00',
   phoneDisplay: '+38 (066) 505 59 56',
   phoneHref: 'tel:+380665055956',
   email: 'hydronom@hydronom.shop',

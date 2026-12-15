@@ -96,6 +96,8 @@ export function SearchBox({
         className="flex"
       >
         <label htmlFor={`${listId}-input`} className="sr-only">Пошук товару, бренду, артикулу</label>
+        <div className="relative flex-1 min-w-0 flex">
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-[18px] text-[#14293D]" strokeWidth={1.75} aria-hidden="true" />
         <input
           id={`${listId}-input`}
           name="q"
@@ -113,24 +115,25 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder="Пошук товару, бренду, артикулу…"
-          className="min-w-0 flex-1 px-4 py-2.5 rounded-l-[8px] bg-white border border-r-0 border-[#D5DAE0] focus:border-[#14293D] outline-none text-sm"
+          className="min-w-0 flex-1 pl-10 pr-9 h-[38px] rounded-l-[6px] bg-white border border-r-0 border-[#D5DAE0] focus:border-[#14293D] outline-none text-sm placeholder:text-[#5B6470]"
         />
         {query && (
           <button
             type="button"
             aria-label="Очистити пошук"
             onClick={() => { setQuery(''); setActive(-1) }}
-            className="px-2 bg-white border-y border-[#D5DAE0] text-[#737B75] hover:text-[#14293D]"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-[#737B75] hover:text-[#14293D]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         )}
+        </div>
         <button
           type="submit"
           aria-label="Знайти"
-          className="px-4 rounded-r-[8px] bg-[#14293D] hover:bg-[#0E1E2E] text-white flex items-center justify-center"
+          className="w-12 h-[38px] rounded-r-[6px] bg-[#14293D] hover:bg-[#0E1E2E] text-white flex items-center justify-center"
         >
-          <Search className="size-5" aria-hidden="true" />
+          <Search className="size-[18px]" aria-hidden="true" />
         </button>
       </form>
 

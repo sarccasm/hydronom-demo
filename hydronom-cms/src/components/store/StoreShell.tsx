@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { comparisonRows } from '@/lib/catalog-interaction'
 import type { CategoryNode } from '@/lib/category-tree'
 import type { StorefrontProduct } from '@/lib/catalog-queries'
+import { saveOrder } from '@/lib/my-orders'
 import { fetchNpWarehouses, searchNpSettlements, type NpSettlementOption, type NpWarehouseOption } from '@/lib/novaposhta'
 import { formatUah, OWNER_PAYMENT_DETAILS, STORE_INFO } from '@/lib/store-config'
 import { CartRecommendations } from './CartRecommendations'
@@ -177,6 +178,13 @@ export function StoreShell({
       }
 
       requestKey.current = ''
+      // Запам'ятовуємо замовлення в цьому браузері для сторінки «Кабінет».
+      saveOrder(window.localStorage, {
+        token: String(data.publicToken),
+        number: String(data.orderNumber ?? ''),
+        total: Number(data.totalAmount ?? 0),
+        date: new Date().toISOString(),
+      })
       clearCart()
       closeCheckout()
       setSubmitting(false)
@@ -193,8 +201,8 @@ export function StoreShell({
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-[#14293D]">
       {IS_DEMO && (
-        <div role="note" className="bg-amber-100 text-amber-900 text-xs text-center px-4 py-2">
-          Демонстраційна версія: товари умовні, кошик працює в браузері, оформлення замовлення й адмінка вимкнені.
+        <div role="note" className="pointer-events-none fixed bottom-3 left-3 z-40 rounded-full bg-[#14293D]/90 px-3 py-1.5 text-[11px] text-white shadow">
+          Демо-версія: товари умовні, оформлення замовлення вимкнено
         </div>
       )}
       <StoreHeader categories={categoryTree} products={allProducts} />
@@ -204,7 +212,7 @@ export function StoreShell({
 
       {/* FOOTER */}
       <footer id="contacts" className="bg-[#FFFFFF] border-t border-[#ECEBEB] py-12 mt-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div className="space-y-3">
             <Link href="/" className="inline-flex items-center gap-2">
               <img

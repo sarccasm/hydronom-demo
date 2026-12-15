@@ -19,19 +19,21 @@ export function CategoryTiles({
         <li key={node.slug}>
           <Link
             href={`/c/${node.slug}`}
-            className="group block h-full rounded-[8px] bg-white border border-[#ECEBEB] overflow-hidden hover:border-[#3C7BA3] hover:shadow-sm transition-all"
+            className="group block h-full rounded-[6px] bg-white border border-[#ECEBEB] overflow-hidden hover:border-[#3C7BA3] hover:shadow-sm transition-all"
           >
-            <div className="aspect-[4/3] bg-[#F1F3F5] flex items-center justify-center overflow-hidden">
+            <div className="aspect-[16/9] bg-[#F1F3F5] flex items-center justify-center overflow-hidden">
               <img
                 src={node.imageUrl}
                 alt=""
                 loading="lazy"
-                className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform"
+                className={`w-full h-full group-hover:scale-105 transition-transform ${
+                  node.imageUrl.endsWith('.svg') ? 'object-contain p-4' : 'object-cover'
+                }`}
               />
             </div>
             <div className="flex items-center justify-between gap-2 px-4 py-3">
               <span className="min-w-0">
-                <span className="block font-medium text-sm text-[#14293D] leading-snug">{node.title}</span>
+                <span className="block font-semibold text-sm text-[#14293D] leading-snug">{node.title}</span>
                 {showCount && (
                   <span className="block text-[11px] text-[#737B75] mt-0.5">{node.count} товарів</span>
                 )}

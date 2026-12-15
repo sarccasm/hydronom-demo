@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Clock, Heart, MapPin, Menu, Scale, ShoppingCart, Tag, X } from 'lucide-react'
+import { ChevronDown, Clock, Heart, MapPin, Menu, Scale, ShoppingCart, Tag, User, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
@@ -17,6 +17,48 @@ const INFO_LINKS = [
   { href: '/harantiya', label: 'Гарантія' },
   { href: '/kontakty', label: 'Контакти' },
 ]
+
+/** Перемикач мови в верхній смузі. Поки сайт один: українською. */
+function LanguageSwitch() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const close = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative ml-3 pl-3 border-l border-white/35">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Мова сайту: українська"
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex items-center gap-1 font-medium hover:underline"
+      >
+        UA
+        <ChevronDown className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label="Мова сайту" className="absolute right-0 top-full mt-2 z-50 w-44 rounded-[6px] bg-white py-1 text-sm text-[#14293D] shadow-lg">
+          <li role="option" aria-selected="true" className="px-3 py-2 font-semibold">Українська</li>
+          <li role="option" aria-selected="false" aria-disabled="true" className="px-3 py-2 text-[#737B75]">English — незабаром</li>
+        </ul>
+      )}
+    </div>
+  )
+}
 
 export function StoreHeader({ categories, products }: { categories: CategoryNode[]; products: SuggestProduct[] }) {
   const pathname = usePathname()
@@ -53,32 +95,39 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
 
   return (
     <>
-      {/* Верхня смуга: адреса, графік, службові сторінки */}
-      <div className="hidden md:block bg-[#14293D] text-white text-xs">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 h-10 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-5 min-w-0">
+      {/* Верхня смуга: адреса, графік, службові сторінки, мова */}
+      <div className="hidden md:block bg-[#14293D] text-white text-[13px]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-8 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-6 min-w-0">
             <span className="inline-flex items-center gap-1.5 truncate">
               <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-              {STORE_INFO.city}, вул. Шухевича, 7
+              Чернівці, вул. Шухевича, 7
             </span>
-            <span className="hidden lg:inline-flex items-center gap-1.5">
+            <span className="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap">
               <Clock className="size-3.5 shrink-0" aria-hidden="true" />
               {STORE_INFO.schedule}
             </span>
           </div>
-          <nav aria-label="Службові сторінки" className="flex items-center gap-4">
-            {INFO_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:underline whitespace-nowrap">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="flex items-center">
+            <nav aria-label="Службові сторінки" className="flex items-center">
+              {INFO_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="whitespace-nowrap px-3 first:pl-0 border-l border-white/35 first:border-l-0 hover:underline"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <LanguageSwitch />
+          </div>
         </div>
       </div>
 
       <header className="sticky top-0 z-40 bg-white border-b border-[#ECEBEB]">
         {/* Основний рядок: логотип, пошук, дії */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 h-16 md:h-[84px] flex items-center gap-3 sm:gap-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[76px] flex items-center gap-3 sm:gap-5">
           <button
             type="button"
             aria-label={mobileOpen ? 'Закрити меню' : 'Відкрити меню'}
@@ -89,48 +138,57 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
             {mobileOpen ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
           </button>
 
-          <Link href="/" className="inline-flex items-center gap-3 shrink-0">
-            <img src="/assets/hydronom-emblem.png" alt="" className="size-9 md:size-14 rounded-full object-cover shrink-0" />
+          <Link href="/" className="inline-flex items-center gap-3 md:gap-4 shrink-0">
+            <img src="/assets/hydronom-emblem.png" alt="" className="size-9 md:size-[72px] rounded-full object-cover shrink-0" />
+            <span aria-hidden="true" className="hidden md:block h-12 w-px bg-[#D5DAE0]" />
             <span className="leading-tight">
-              <span className="block font-display font-bold text-lg md:text-3xl tracking-[0.04em] text-[#14293D]">HYDRONOM</span>
-              <span className="hidden md:block text-[10px] tracking-[0.04em] text-[#14293D] font-medium">
-                САНТЕХНІКА · ОПАЛЕННЯ · ІНЖЕНЕРНІ РІШЕННЯ
+              <span className="block font-display font-bold text-lg md:text-[30px] tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
+              <span className="hidden md:block text-[11px] tracking-[0.01em] text-[#14293D] font-medium">
+                САНТЕХНІКА • ОПАЛЕННЯ • ІНЖЕНЕРНІ РІШЕННЯ
               </span>
             </span>
           </Link>
 
-          <SearchBox products={products} categories={categories} className="hidden md:block flex-1 max-w-2xl mx-auto" />
+          <SearchBox products={products} categories={categories} className="hidden md:block flex-1 max-w-[440px] md:ml-3" />
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2 text-xs text-[#14293D]">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1 text-xs text-[#14293D]">
             <Link
               href="/kontakty"
-              className="hidden xl:flex items-center gap-2 px-3 py-2 rounded-[6px] hover:bg-[#F1F3F5]"
+              className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-[6px] hover:bg-[#F1F3F5]"
             >
-              <MapPin className="size-6" aria-hidden="true" />
+              <MapPin className="size-6" strokeWidth={1.5} aria-hidden="true" />
               <span className="leading-tight">Наш магазин<br />у Чернівцях</span>
             </Link>
 
-            <button
-              type="button"
-              onClick={openCompare}
-              title="Порівняння характеристик"
-              className="relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#F1F3F5]"
+            <Link
+              href="/kabinet"
+              className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-[6px] hover:bg-[#F1F3F5]"
             >
-              <Scale className="size-6" aria-hidden="true" />
-              <span className="hidden sm:block">Порівняння</span>
-              {compareList.length > 0 && (
+              <User className="size-6" strokeWidth={1.5} aria-hidden="true" />
+              <span className="leading-tight">Увійти<br />в кабінет</span>
+            </Link>
+
+            {compareList.length > 0 && (
+              <button
+                type="button"
+                onClick={openCompare}
+                title="Порівняння характеристик"
+                className="relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#F1F3F5]"
+              >
+                <Scale className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                <span className="hidden sm:block">Порівняння</span>
                 <span className="absolute top-0 right-1 min-w-5 h-5 px-1 rounded-full bg-[#3C7BA3] text-white text-[11px] flex items-center justify-center">
                   {compareList.length}
                 </span>
-              )}
-            </button>
+              </button>
+            )}
 
             <Link
               href="/obrane"
               title="Обрані товари"
               className="relative hidden sm:flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#F1F3F5]"
             >
-              <Heart className="size-6" aria-hidden="true" />
+              <Heart className="size-6" strokeWidth={1.5} aria-hidden="true" />
               <span>Обране</span>
               {wishlist.length > 0 && (
                 <span className="absolute top-0 right-1 min-w-5 h-5 px-1 rounded-full bg-[#3C7BA3] text-white text-[11px] flex items-center justify-center">
@@ -139,12 +197,14 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
               )}
             </Link>
 
+            <span aria-hidden="true" className="hidden sm:block h-9 w-px bg-[#D5DAE0] mx-1" />
+
             <button
               type="button"
               onClick={openCart}
               className="relative flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#F1F3F5]"
             >
-              <ShoppingCart className="size-6" aria-hidden="true" />
+              <ShoppingCart className="size-6" strokeWidth={1.5} aria-hidden="true" />
               <span className="hidden sm:block">Кошик</span>
               <span className="absolute top-0 right-0.5 min-w-5 h-5 px-1 rounded-full bg-[#14293D] text-white text-[11px] flex items-center justify-center">
                 {totalItems}
@@ -155,20 +215,19 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
 
         {/* Навігаційний рядок з меню «Каталог товарів» */}
         <div ref={navRef} className="relative hidden md:block border-t border-[#ECEBEB]">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 h-14 flex items-center gap-6">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-[47px] flex items-center gap-6">
             <button
               type="button"
               aria-expanded={megaOpen}
               aria-controls="mega-menu"
               onClick={() => setMegaOpen((open) => !open)}
-              className="shrink-0 inline-flex items-center gap-3 px-5 py-2.5 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] text-white text-sm font-semibold"
+              className="shrink-0 inline-flex items-center gap-2.5 px-4 h-8 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] text-white text-[13px] font-semibold"
             >
-              <Menu className="size-5" aria-hidden="true" />
+              <Menu className="size-[18px]" aria-hidden="true" />
               Каталог товарів
-              <ChevronDown className={`size-4 transition-transform ${megaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
 
-            <nav aria-label="Розділи каталогу" className="flex items-center gap-x-6 text-sm text-[#14293D] overflow-x-auto whitespace-nowrap">
+            <nav aria-label="Розділи каталогу" className="flex items-center gap-x-5 xl:gap-x-[26px] text-[13.5px] font-medium text-[#14293D] overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {categories.map((node) => (
                 <Link key={node.slug} href={`/c/${node.slug}`} className="py-1 hover:text-[#3C7BA3]">
                   {node.title}
@@ -184,7 +243,7 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
 
           {megaOpen && active && (
             <div id="mega-menu" className="absolute left-0 right-0 top-full bg-white border-t border-[#ECEBEB] shadow-lg">
-              <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-6 grid grid-cols-12 gap-8">
+              <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 grid grid-cols-12 gap-8">
                 <ul className="col-span-3 space-y-1 border-r border-[#ECEBEB] pr-6">
                   {categories.map((node) => (
                     <li key={node.slug}>
@@ -251,6 +310,7 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
               <li><Link href="/brendy" className="block py-3 font-medium text-[#14293D]">Бренди</Link></li>
               <li><Link href="/akcii" className="block py-3 font-semibold text-[#D6303F]">Акції</Link></li>
               <li><Link href="/obrane" className="block py-3 font-medium text-[#14293D]">Обране ({wishlist.length})</Link></li>
+              <li><Link href="/kabinet" className="block py-3 font-medium text-[#14293D]">Увійти в кабінет</Link></li>
             </ul>
             <ul className="grid grid-cols-2 gap-2 text-xs text-[#737B75]">
               {INFO_LINKS.map((link) => (

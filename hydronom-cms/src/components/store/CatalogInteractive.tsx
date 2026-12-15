@@ -272,7 +272,7 @@ export function CatalogInteractiveSection({
 
   return (
     <section id="catalog" className="py-12 md:py-16">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Популярні категорії з прямими SEO-посиланнями /c/[slug] */}
         {!initialCategorySlug && categories.length > 0 && (
           <div className="mb-12">
