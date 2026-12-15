@@ -1,0 +1,21 @@
+Фото демонстраційного каталогу: безкоштовні знімки з Pexels (https://www.pexels.com/license/ — вільне використання, в тому числі комерційне, без обов'язкової атрибуції).
+Файли обрізані до квадрата й стиснуті. Замінюються реальними фото товарів із каталогів постачальників або власними.
+
+котел, водонагрівач (photo-heating-boiler*, photo-water-heater*)  https://www.pexels.com/photo/9551366/
+photo-radiator.jpg                                https://www.pexels.com/photo/6045338/
+photo-pipe.jpg                                    https://www.pexels.com/photo/3721272/
+photo-valve.jpg                                   https://www.pexels.com/photo/12265849/
+photo-drain.jpg, photo-sewer-pipe.jpg             https://www.pexels.com/photo/29301874/
+photo-floor-heating.jpg                           https://www.pexels.com/photo/7937299/
+photo-pump.jpg                                    https://www.pexels.com/photo/40129697/
+photo-filter.jpg                                  https://www.pexels.com/photo/12726229/
+photo-thermostat.jpg                              https://www.pexels.com/photo/7616651/
+photo-controller.jpg                              https://www.pexels.com/photo/19841119/
+
+Додаткові знімки для різноманітності:
+радіатор (photo-radiator-2)         https://www.pexels.com/photo/4819052/
+кран (photo-valve-2, -3)            https://www.pexels.com/photo/13726337/ , https://www.pexels.com/photo/32979605/
+фільтр (photo-filter-2)             https://www.pexels.com/photo/36926327/
+термостат (photo-thermostat-2)      https://www.pexels.com/photo/36818203/
+контролер (photo-controller-2, -3)  https://www.pexels.com/photo/34194580/ , https://www.pexels.com/photo/28265032/
+Інші варіанти (-2, -3) є іншими кадрами тих самих знімків.
