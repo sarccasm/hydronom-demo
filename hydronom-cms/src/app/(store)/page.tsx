@@ -1,82 +1,149 @@
+import { Headset, ShieldCheck, Store, Truck, Users } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
-import { CatalogInteractiveSection } from '@/components/store/CatalogInteractive'
+import { ProductCard } from '@/components/store/CatalogInteractive'
+import { CategoryTiles } from '@/components/store/CategoryTiles'
+import { HeroSlider, type HeroSlide } from '@/components/store/HeroSlider'
 import { getStorefrontCatalogData } from '@/lib/catalog-queries'
 import { STORE_INFO } from '@/lib/store-config'
 
 export const dynamic = 'force-dynamic'
 
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    title: 'Сучасні рішення для вашого дому',
+    text: 'Сантехніка, опалення та інженерні системи від провідних європейських брендів.',
+    href: '/katalog',
+    cta: 'Перейти до каталогу',
+    image: '/assets/bathtub-freestanding.jpg',
+  },
+  {
+    title: 'Опалення та гаряча вода',
+    text: 'Котли, радіатори, бойлери й арматура для надійного тепла в будинку.',
+    href: '/c/opalennya',
+    cta: 'Обрати обладнання',
+    image: '/assets/heating-boiler.svg',
+  },
+  {
+    title: 'Чиста вода без компромісів',
+    text: 'Фільтри, зворотний осмос і насоси для стабільного водопостачання.',
+    href: '/c/vodoochyshchennya',
+    cta: 'Переглянути розділ',
+    image: '/assets/filter.svg',
+  },
+]
+
+const ADVANTAGES = [
+  { icon: Truck, title: 'Доставка по Україні', text: 'швидко та надійно' },
+  { icon: ShieldCheck, title: 'Офіційна гарантія', text: 'від виробників' },
+  { icon: Store, title: 'Магазин у Чернівцях', text: 'перегляд і консультація' },
+  { icon: Headset, title: 'Професійна підтримка', text: 'підбір і розрахунок систем' },
+  { icon: Users, title: 'Гуртові умови', text: 'для монтажників та компаній' },
+]
+
 export default async function HomePage() {
-  const { products, categories, brands } = await getStorefrontCatalogData()
+  const { products, categoryTree } = await getStorefrontCatalogData()
+
+  const onSale = products.filter((product) => product.oldPrice !== null && product.oldPrice > product.price).slice(0, 4)
+  const newest = products.slice(-4).reverse()
+
+  const brandCounts = new Map<string, { title: string; count: number }>()
+  for (const product of products) {
+    const entry = brandCounts.get(product.brandSlug) ?? { title: product.brandTitle, count: 0 }
+    entry.count += 1
+    brandCounts.set(product.brandSlug, entry)
+  }
+  const topBrands = Array.from(brandCounts, ([slug, value]) => ({ slug, ...value }))
+    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'uk'))
+    .slice(0, 12)
 
   return (
     <>
-      {/* 1. HERO SECTION */}
-      <section className="pt-6 pb-8 md:pt-8 md:pb-10">
+      <HeroSlider slides={HERO_SLIDES} />
+
+      {/* Переваги магазину */}
+      <section aria-label="Переваги магазину" className="bg-white border-b border-[#ECEBEB]">
+        <ul className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-5 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-4">
+          {ADVANTAGES.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-center gap-3">
+              <Icon className="size-9 shrink-0 text-[#14293D]" strokeWidth={1.5} aria-hidden="true" />
+              <span className="leading-tight">
+                <span className="block text-sm font-semibold text-[#14293D]">{title}</span>
+                <span className="block text-xs text-[#737B75]">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Популярні категорії */}
+      <section className="py-10 md:py-14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="rounded-[12px] bg-[#ECEBEB]/75 border border-[#ECEBEB] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 grid lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-xs tracking-[0.08em] text-[#737B75] font-medium">
-                HYDRONOM · BATHROOM COLLECTION · ЧЕРНІВЦІ
-              </p>
-              <h1 className="font-display font-semibold text-3xl sm:text-4xl lg:text-[3rem] text-[#292E2B] tracking-[-0.02em] leading-[1.14]">
-                Простір чистих форм.
-              </h1>
-              <p className="text-base sm:text-lg text-[#737B75] leading-relaxed max-w-xl">
-                Функціональність. Якість. Комфорт. Продуманий асортимент сантехніки та товарів для
-                ванної кімнати з офіційною гарантією та доставкою по всій Україні.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href="#catalog"
-                  className="inline-flex items-center justify-center px-6 py-3 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-sm font-medium transition-colors"
-                >
-                  Переглянути каталог ({products.length})
-                </a>
-                <a
-                  href={STORE_INFO.phoneHref}
-                  className="inline-flex items-center justify-center px-6 py-3 rounded-[6px] bg-transparent hover:bg-[#FFFFFF] border border-[#292E2B] text-[#292E2B] text-sm font-medium transition-colors"
-                >
-                  Консультація: {STORE_INFO.phoneDisplay}
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-              <Link
-                href={products[0] ? `/product/${products[0].slug}` : '#catalog'}
-                className="rounded-[8px] bg-[#FFFFFF] p-4 border border-[#ECEBEB] hover:border-[#7F9083] transition-colors"
-              >
-                <div className="aspect-square flex items-center justify-center overflow-hidden bg-[#FFFFFF]">
-                  <img
-                    src="/assets/faucet-chrome.jpg"
-                    alt="Колекція змішувачів Hydronom"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <p className="text-xs text-[#737B75] mt-2">Колекція змішувачів →</p>
-              </Link>
-              <Link
-                href={products[3] ? `/product/${products[3].slug}` : '#catalog'}
-                className="rounded-[8px] bg-[#FFFFFF] p-4 border border-[#ECEBEB] hover:border-[#7F9083] transition-colors"
-              >
-                <div className="aspect-square flex items-center justify-center overflow-hidden bg-[#FFFFFF]">
-                  <img
-                    src="/assets/toilet-wallhung.jpg"
-                    alt="Кераміка та інсталяції Hydronom"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <p className="text-xs text-[#737B75] mt-2">Кераміка та інсталяції →</p>
-              </Link>
-            </div>
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">Популярні категорії</h2>
+            <Link href="/katalog" className="text-sm font-medium text-[#3C7BA3] hover:underline whitespace-nowrap">
+              Увесь каталог →
+            </Link>
           </div>
+          <CategoryTiles nodes={categoryTree} columns="lg:grid-cols-4" />
         </div>
       </section>
 
-      {/* 2. ФАСЕТНИЙ КАТАЛОГ ТОВАРІВ (SSR + Interactive Filtering) */}
-      <CatalogInteractiveSection products={products} categories={categories} brands={brands} />
+      {onSale.length > 0 && (
+        <section className="pb-10 md:pb-14">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+            <div className="flex items-end justify-between gap-4 mb-6">
+              <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">Акційні пропозиції</h2>
+              <Link href="/akcii" className="text-sm font-medium text-[#D6303F] hover:underline whitespace-nowrap">
+                Усі акції →
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+              {onSale.map((product) => (
+                <ProductCard key={product.sku} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {newest.length > 0 && (
+        <section className="pb-10 md:pb-14">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D] mb-6">Нові надходження</h2>
+            <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+              {newest.map((product) => (
+                <ProductCard key={product.sku} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {topBrands.length > 0 && (
+        <section className="pb-10 md:pb-14">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+            <div className="flex items-end justify-between gap-4 mb-6">
+              <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#14293D]">Бренди</h2>
+              <Link href="/brendy" className="text-sm font-medium text-[#3C7BA3] hover:underline whitespace-nowrap">
+                Усі бренди →
+              </Link>
+            </div>
+            <ul className="flex flex-wrap gap-3">
+              {topBrands.map((brand) => (
+                <li key={brand.slug}>
+                  <Link
+                    href={`/brendy/${encodeURIComponent(brand.slug)}`}
+                    className="inline-block px-5 py-3 rounded-[8px] bg-white border border-[#ECEBEB] hover:border-[#14293D] text-sm font-medium text-[#14293D] transition-colors"
+                  >
+                    {brand.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* 3. ПРО КОМПАНІЮ + ФІРМОВА ВИВІСКА ШОУРУМУ + ДОСТАВКА Й ГАРАНТІЯ */}
       <section id="about" className="py-12 md:py-16 border-t border-[#ECEBEB]">
@@ -84,10 +151,10 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs tracking-[0.08em] text-[#7F9083] font-medium">
+                <p className="text-xs tracking-[0.08em] text-[#3C7BA3] font-medium">
                   ПРО КОМПАНІЮ · HYDRONOM FOR LIFE
                 </p>
-                <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#292E2B]">
+                <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#14293D]">
                   Стриманий вибір якості для вашого інтер&apos;єру
                 </h2>
                 <p className="text-sm text-[#737B75] leading-relaxed">
@@ -98,7 +165,7 @@ export default async function HomePage() {
               </div>
 
               <figure className="rounded-[10px] bg-[#FFFFFF] border border-[#ECEBEB] p-2.5 shadow-sm">
-                <div className="rounded-[6px] overflow-hidden bg-[#292E2B]">
+                <div className="rounded-[6px] overflow-hidden bg-[#14293D]">
                   <img
                     src="/assets/hydronom-banner.jpg"
                     alt="Фірмовий банер магазину Hydronom For Life у Чернівцях"
@@ -108,7 +175,7 @@ export default async function HomePage() {
                 </div>
                 <figcaption className="px-1.5 pt-2.5 pb-0.5 flex items-center justify-between gap-3 text-xs text-[#737B75]">
                   <span className="min-w-0">Фірмова вивіска шоуруму Hydronom</span>
-                  <span className="font-medium text-[#292E2B] whitespace-nowrap shrink-0">
+                  <span className="font-medium text-[#14293D] whitespace-nowrap shrink-0">
                     вул. Шухевича,&nbsp;7
                   </span>
                 </figcaption>
@@ -117,8 +184,8 @@ export default async function HomePage() {
 
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
               <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-6 space-y-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#7F9083]" />
-                <h3 className="font-display font-medium text-base text-[#292E2B]">
+                <span className="inline-block w-2 h-2 rounded-full bg-[#3C7BA3]" />
+                <h3 className="font-display font-medium text-base text-[#14293D]">
                   Перевірені європейські бренди
                 </h3>
                 <p className="text-sm text-[#737B75] leading-relaxed">
@@ -128,8 +195,8 @@ export default async function HomePage() {
               </div>
 
               <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-6 space-y-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#7F9083]" />
-                <h3 className="font-display font-medium text-base text-[#292E2B]">
+                <span className="inline-block w-2 h-2 rounded-full bg-[#3C7BA3]" />
+                <h3 className="font-display font-medium text-base text-[#14293D]">
                   Підбір під дизайн-проєкт
                 </h3>
                 <p className="text-sm text-[#737B75] leading-relaxed">
@@ -139,8 +206,8 @@ export default async function HomePage() {
               </div>
 
               <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-6 space-y-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#7F9083]" />
-                <h3 className="font-display font-medium text-base text-[#292E2B]">
+                <span className="inline-block w-2 h-2 rounded-full bg-[#3C7BA3]" />
+                <h3 className="font-display font-medium text-base text-[#14293D]">
                   Шоурум у Чернівцях
                 </h3>
                 <p className="text-sm text-[#737B75] leading-relaxed">
@@ -150,8 +217,8 @@ export default async function HomePage() {
               </div>
 
               <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-6 space-y-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#7F9083]" />
-                <h3 className="font-display font-medium text-base text-[#292E2B]">
+                <span className="inline-block w-2 h-2 rounded-full bg-[#3C7BA3]" />
+                <h3 className="font-display font-medium text-base text-[#14293D]">
                   Рейтинг 5.0 на Google Картах
                 </h3>
                 <p className="text-sm text-[#737B75] leading-relaxed">
@@ -162,48 +229,48 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div id="delivery" className="grid md:grid-cols-2 gap-6 pt-8 border-t border-[#292E2B]/10">
+          <div id="delivery" className="grid md:grid-cols-2 gap-6 pt-8 border-t border-[#14293D]/10">
             <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-6 sm:p-8 space-y-4">
-              <p className="text-xs tracking-[0.08em] text-[#7F9083] font-medium">
+              <p className="text-xs tracking-[0.08em] text-[#3C7BA3] font-medium">
                 ДОСТАВКА Й ОПЛАТА
               </p>
-              <h3 className="font-display font-medium text-xl text-[#292E2B]">
+              <h3 className="font-display font-medium text-xl text-[#14293D]">
                 Зручне отримання замовлення
               </h3>
               <ul className="space-y-2.5 text-sm text-[#737B75]">
                 <li>
-                  • <strong className="font-medium text-[#292E2B]">Самовивіз у Чернівцях:</strong>{' '}
+                  • <strong className="font-medium text-[#14293D]">Самовивіз у Чернівцях:</strong>{' '}
                   вул. Шухевича, 7 ({STORE_INFO.schedule}).
                 </li>
                 <li>
-                  • <strong className="font-medium text-[#292E2B]">Доставка по Україні:</strong> Нова
+                  • <strong className="font-medium text-[#14293D]">Доставка по Україні:</strong> Нова
                   Пошта у відділення, поштомат або кур&apos;єром за адресою.
                 </li>
                 <li>
-                  • <strong className="font-medium text-[#292E2B]">Оплата:</strong> на офіційні
+                  • <strong className="font-medium text-[#14293D]">Оплата:</strong> на офіційні
                   реквізити ФОП (IBAN Ощадбанк) або післяплата при отриманні.
                 </li>
               </ul>
             </div>
 
             <div className="rounded-[8px] bg-[#FFFFFF] border border-[#ECEBEB] p-6 sm:p-8 space-y-4">
-              <p className="text-xs tracking-[0.08em] text-[#7F9083] font-medium">
+              <p className="text-xs tracking-[0.08em] text-[#3C7BA3] font-medium">
                 ГАРАНТІЯ ТА ПОВЕРНЕННЯ
               </p>
-              <h3 className="font-display font-medium text-xl text-[#292E2B]">
+              <h3 className="font-display font-medium text-xl text-[#14293D]">
                 Офіційна підтримка виробника
               </h3>
               <ul className="space-y-2.5 text-sm text-[#737B75]">
                 <li>
-                  • <strong className="font-medium text-[#292E2B]">Гарантійний термін:</strong> від 2
+                  • <strong className="font-medium text-[#14293D]">Гарантійний термін:</strong> від 2
                   до 10 років залежно від категорії та бренду.
                 </li>
                 <li>
-                  • <strong className="font-medium text-[#292E2B]">Обмін і повернення:</strong>{' '}
+                  • <strong className="font-medium text-[#14293D]">Обмін і повернення:</strong>{' '}
                   протягом 14 днів за умови збереження товарного вигляду та пакування.
                 </li>
                 <li>
-                  • <strong className="font-medium text-[#292E2B]">Перевірка перед відправкою:</strong>{' '}
+                  • <strong className="font-medium text-[#14293D]">Перевірка перед відправкою:</strong>{' '}
                   кожен виріб оглядається на цілісність та комплектність.
                 </li>
               </ul>

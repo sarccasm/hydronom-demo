@@ -27,8 +27,8 @@ export function CopyTextButton({
       onClick={handleCopy}
       className={`px-3 py-1.5 rounded-[4px] text-xs font-medium shrink-0 transition-colors ${
         dark
-          ? 'bg-[#292E2B] hover:bg-[#1a1e1c] text-white'
-          : 'bg-white border border-[#ECEBEB] hover:border-[#292E2B] text-[#292E2B]'
+          ? 'bg-[#14293D] hover:bg-[#0E1E2E] text-white'
+          : 'bg-white border border-[#ECEBEB] hover:border-[#14293D] text-[#14293D]'
       }`}
     >
       {copied ? 'Скопійовано ✓' : label}

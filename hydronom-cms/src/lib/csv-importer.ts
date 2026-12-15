@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Payload } from 'payload'
-import { parseCsvProducts } from './csv-parser'
+import { parseCsvProducts, splitCategoryPath } from './csv-parser'
 import { slugifyUa } from './slugify'
 
 export interface CsvImportReport {
@@ -33,8 +33,16 @@ export async function importProductsFromCsvText(
     pagination: false,
     overrideAccess: true,
   })
+  const categoriesWithParent = new Set<number | string>()
+  // Нові категорії йдуть у порядку появи в файлі: так власник керує порядком розділів на сайті.
+  let sortCursor = 0
+  for (const cat of existingCats.docs) {
+    if (typeof cat.sortOrder === 'number') sortCursor = Math.max(sortCursor, cat.sortOrder)
+  }
   for (const cat of existingCats.docs) {
     categoryIdCache.set(String(cat.title).toLowerCase(), cat.id)
+    const parent = cat.parent
+    if (parent !== null && parent !== undefined) categoriesWithParent.add(cat.id)
   }
 
   const existingBrands = await payload.find({
@@ -47,10 +55,27 @@ export async function importProductsFromCsvText(
     brandIdCache.set(String(br.title).toLowerCase(), br.id)
   }
 
-  const ensureCategory = async (title: string, defaultImg: string): Promise<number | string> => {
+  const attachParent = async (id: number | string, parentId: number | string | null) => {
+    if (parentId === null || parentId === id || categoriesWithParent.has(id)) return
+    await payload.update({
+      collection: 'categories',
+      id,
+      overrideAccess: true,
+      data: { parent: parentId as number },
+    })
+    categoriesWithParent.add(id)
+  }
+
+  const ensureCategory = async (
+    title: string,
+    parentId: number | string | null,
+  ): Promise<number | string> => {
     const key = title.trim().toLowerCase()
     const cached = categoryIdCache.get(key)
-    if (cached !== undefined) return cached
+    if (cached !== undefined) {
+      await attachParent(cached, parentId)
+      return cached
+    }
 
     const slug = slugifyUa(title)
     const bySlug = await payload.find({
@@ -61,6 +86,7 @@ export async function importProductsFromCsvText(
     })
     if (bySlug.docs[0]) {
       categoryIdCache.set(key, bySlug.docs[0].id)
+      await attachParent(bySlug.docs[0].id, parentId)
       return bySlug.docs[0].id
     }
 
@@ -70,12 +96,24 @@ export async function importProductsFromCsvText(
       data: {
         title: title.trim(),
         slug,
-        imageUrl: defaultImg,
+        sortOrder: (sortCursor += 10),
+        ...(parentId !== null ? { parent: parentId as number } : {}),
       },
     })
     categoriesCreated++
     categoryIdCache.set(key, doc.id)
+    if (parentId !== null) categoriesWithParent.add(doc.id)
     return doc.id
+  }
+
+  /** «Опалення > Котли»: створює розділ і підкатегорію; повертає id найглибшої. */
+  const ensureCategoryPath = async (rawPath: string): Promise<number | string> => {
+    const parts = splitCategoryPath(rawPath)
+    let parentId: number | string | null = null
+    for (const part of parts.length ? parts : ['Каталог']) {
+      parentId = await ensureCategory(part, parentId)
+    }
+    return parentId as number | string
   }
 
   const ensureBrand = async (title: string): Promise<number | string> => {
@@ -111,7 +149,7 @@ export async function importProductsFromCsvText(
   for (const item of rows) {
     if (!item.inStock) outOfStockCount++
 
-    const categoryId = await ensureCategory(item.category, item.imageUrl)
+    const categoryId = await ensureCategoryPath(item.category)
     const brandId = await ensureBrand(item.brand)
 
     const existingProd = await payload.find({
@@ -126,6 +164,7 @@ export async function importProductsFromCsvText(
       title: item.title,
       slug: slugifyUa(`${item.title}-${item.sku}`),
       price: item.price,
+      ...(item.oldPrice !== undefined ? { oldPrice: item.oldPrice } : {}),
       inStock: item.inStock,
       category: categoryId as number,
       brand: brandId as number,

@@ -7,18 +7,18 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Hydronom — Простір чистих форм | Сантехніка та рішення для ванної кімнати (м. Чернівці)',
+    default: 'Hydronom — сантехніка, опалення та інженерні рішення в Чернівцях',
     template: '%s | Hydronom',
   },
   description:
-    'Інтернет-магазин сантехніки Hydronom у Чернівцях (вул. Шухевича, 7). Змішувачі, інсталяції, унітази, душові системи, ванни та меблі з доставкою Новою Поштою по Україні.',
+    'Інтернет-магазин Hydronom у Чернівцях (вул. Шухевича, 7): сантехніка, опалення, водопостачання, каналізація, тепла підлога, насоси, водоочищення та автоматика з доставкою Новою Поштою по Україні.',
   icons: {
     icon: '/assets/favicon.png',
   },
 }
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const { products } = await getStorefrontCatalogData()
+  const { products, categoryTree } = await getStorefrontCatalogData()
 
   return (
     <html lang="uk">
@@ -30,9 +30,9 @@ export default async function StorefrontLayout({ children }: { children: React.R
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased selection:bg-[#7F9083]/25">
+      <body className="antialiased selection:bg-[#3C7BA3]/25">
         <StoreProvider>
-          <StoreShell allProducts={products}>{children}</StoreShell>
+          <StoreShell allProducts={products} categoryTree={categoryTree}>{children}</StoreShell>
         </StoreProvider>
       </body>
     </html>

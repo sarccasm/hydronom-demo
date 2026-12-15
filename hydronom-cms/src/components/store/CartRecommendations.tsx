@@ -49,7 +49,7 @@ function CartRecommendation({ product, source }: { product: StorefrontProduct; s
             <select
               value={options.indexOf(selected)}
               onChange={(event) => setSelectedIndex(Number(event.target.value))}
-              className="mt-1 w-full rounded border border-[#ECEBEB] bg-white p-2 text-[#292E2B]"
+              className="mt-1 w-full rounded border border-[#ECEBEB] bg-white p-2 text-[#14293D]"
             >
               {options.map((option, index) => (
                 <option key={option.variantSku ?? option.finish} value={index}>
@@ -77,7 +77,7 @@ function CartRecommendation({ product, source }: { product: StorefrontProduct; s
               stock: selected.stock,
               color: selected.finish,
             })}
-            className="rounded bg-[#292E2B] px-3 py-2 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="rounded bg-[#14293D] px-3 py-2 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Додати
           </button>

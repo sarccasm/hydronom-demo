@@ -4,18 +4,22 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import { comparisonRows } from '@/lib/catalog-interaction'
+import type { CategoryNode } from '@/lib/category-tree'
 import type { StorefrontProduct } from '@/lib/catalog-queries'
 import { fetchNpWarehouses, searchNpSettlements, type NpSettlementOption, type NpWarehouseOption } from '@/lib/novaposhta'
 import { formatUah, OWNER_PAYMENT_DETAILS, STORE_INFO } from '@/lib/store-config'
 import { CartRecommendations } from './CartRecommendations'
 import { useStore } from './StoreContext'
+import { StoreHeader } from './StoreHeader'
 
 export function StoreShell({
   children,
   allProducts,
+  categoryTree,
 }: {
   children: React.ReactNode
   allProducts: StorefrontProduct[]
+  categoryTree: CategoryNode[]
 }) {
   const router = useRouter()
   const {
@@ -175,88 +179,15 @@ export function StoreShell({
   const comparedProducts = allProducts.filter((p) => compareList.includes(p.sku))
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-[#292E2B]">
-      {/* HEADER */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#ECEBEB]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <Link href="/" className="inline-flex items-center gap-1.5 sm:gap-2.5">
-            <img
-              src="/assets/hydronom-emblem.png"
-              alt="Hydronom"
-              className="w-8 h-8 rounded-full object-cover shrink-0"
-            />
-            <span className="font-display font-semibold text-base sm:text-lg tracking-[0.06em] text-[#292E2B]">
-              HYDRONOM
-            </span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-7 text-sm text-[#737B75]">
-            <Link href="/#catalog" className="hover:text-[#292E2B] font-medium text-[#292E2B]">
-              Каталог товарів
-            </Link>
-            <Link href="/#about" className="hover:text-[#292E2B] transition-colors">
-              Про компанію
-            </Link>
-            <Link href="/#delivery" className="hover:text-[#292E2B] transition-colors">
-              Доставка й оплата
-            </Link>
-            <Link href="/#contacts" className="hover:text-[#292E2B] transition-colors">
-              Контакти
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <a
-              href={STORE_INFO.phoneHref}
-              className="hidden lg:inline-block text-xs font-medium text-[#292E2B] hover:text-[#7F9083] mr-2"
-            >
-              {STORE_INFO.phoneDisplay}
-            </a>
-
-            {/* Порівняння характеристик ("Як на Розетці") */}
-            <button
-              type="button"
-              onClick={openCompare}
-              title="Порівняння характеристик"
-              className="relative px-2.5 py-1.5 rounded-[6px] border border-[#ECEBEB] hover:border-[#292E2B] text-xs font-medium flex items-center gap-1.5 transition-colors"
-            >
-              <span>Порівняння</span>
-              {compareList.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-[#7F9083] text-white text-[11px]">
-                  {compareList.length}
-                </span>
-              )}
-            </button>
-
-            <Link
-              href="/#catalog"
-              title="Обрані товари"
-              className="relative px-2.5 py-1.5 rounded-[6px] border border-[#ECEBEB] hover:border-[#292E2B] text-xs font-medium hidden sm:flex items-center gap-1.5"
-            >
-              <span>♥</span>
-              {wishlist.length > 0 && (
-                <span className="text-[11px] font-semibold text-[#7F9083]">{wishlist.length}</span>
-              )}
-            </Link>
-
-            <button
-              type="button"
-              onClick={openCart}
-              className="relative px-2 py-1.5 sm:px-3.5 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors"
-            >
-              <span>Кошик</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-white/20 text-xs">{totalItems}</span>
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-[#F7F8F6] text-[#14293D]">
+      <StoreHeader categories={categoryTree} />
 
       {/* MAIN CONTENT */}
       <main className="flex-1">{children}</main>
 
       {/* FOOTER */}
       <footer id="contacts" className="bg-[#FFFFFF] border-t border-[#ECEBEB] py-12 mt-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div className="space-y-3">
             <Link href="/" className="inline-flex items-center gap-2">
               <img
@@ -269,33 +200,43 @@ export function StoreShell({
               </span>
             </Link>
             <p className="text-xs text-[#737B75] leading-relaxed">
-              Простір чистих форм. Сантехніка та комплексні рішення для ванної кімнати у Чернівцях з
-              доставкою по всій Україні.
+              Сантехніка, опалення та інженерні системи у Чернівцях з доставкою по всій Україні.
             </p>
           </div>
 
           <div className="space-y-2">
-            <p className="font-medium text-[#292E2B]">Шоурум у Чернівцях</p>
+            <p className="font-medium text-[#14293D]">Каталог</p>
+            {categoryTree.map((node) => (
+              <Link key={node.slug} href={`/c/${node.slug}`} className="block text-xs text-[#737B75] hover:text-[#14293D]">
+                {node.title}
+              </Link>
+            ))}
+            <Link href="/brendy" className="block text-xs text-[#737B75] hover:text-[#14293D]">Бренди</Link>
+            <Link href="/akcii" className="block text-xs text-[#737B75] hover:text-[#14293D]">Акції</Link>
+          </div>
+
+          <div className="space-y-2">
+            <p className="font-medium text-[#14293D]">Шоурум у Чернівцях</p>
             <p className="text-xs text-[#737B75]">{STORE_INFO.address}</p>
             <p className="text-xs text-[#737B75]">{STORE_INFO.schedule}</p>
             <a
               href={STORE_INFO.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-xs font-medium text-[#7F9083] hover:underline"
+              className="inline-block text-xs font-medium text-[#3C7BA3] hover:underline"
             >
               ★ 5.0 Відкрити на Google Картах →
             </a>
           </div>
 
           <div className="space-y-2">
-            <p className="font-medium text-[#292E2B]">Контакти</p>
-            <a href={STORE_INFO.phoneHref} className="block text-xs text-[#292E2B] hover:underline">
+            <p className="font-medium text-[#14293D]">Контакти</p>
+            <a href={STORE_INFO.phoneHref} className="block text-xs text-[#14293D] hover:underline">
               {STORE_INFO.phoneDisplay}
             </a>
             <a
               href={`mailto:${STORE_INFO.email}`}
-              className="block text-xs text-[#737B75] hover:text-[#292E2B]"
+              className="block text-xs text-[#737B75] hover:text-[#14293D]"
             >
               {STORE_INFO.email}
             </a>
@@ -303,24 +244,28 @@ export function StoreShell({
               href={STORE_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-xs text-[#737B75] hover:text-[#292E2B]"
+              className="block text-xs text-[#737B75] hover:text-[#14293D]"
             >
               Instagram: {STORE_INFO.instagramHandle}
             </a>
           </div>
 
           <div className="space-y-2">
-            <p className="font-medium text-[#292E2B]">Інформація</p>
-            <Link href="/oferta" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+            <p className="font-medium text-[#14293D]">Інформація</p>
+            <Link href="/pro-kompaniyu" className="block text-xs text-[#737B75] hover:text-[#14293D]">Про компанію</Link>
+            <Link href="/dostavka-ta-oplata" className="block text-xs text-[#737B75] hover:text-[#14293D]">Доставка й оплата</Link>
+            <Link href="/harantiya" className="block text-xs text-[#737B75] hover:text-[#14293D]">Гарантія</Link>
+            <Link href="/dlya-profesionaliv" className="block text-xs text-[#737B75] hover:text-[#14293D]">Для професіоналів</Link>
+            <Link href="/oferta" className="block text-xs text-[#737B75] hover:text-[#14293D]">
               Публічна оферта
             </Link>
-            <Link href="/politika-konfidentsiynosti" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+            <Link href="/politika-konfidentsiynosti" className="block text-xs text-[#737B75] hover:text-[#14293D]">
               Політика конфіденційності
             </Link>
-            <Link href="/povernennya" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+            <Link href="/povernennya" className="block text-xs text-[#737B75] hover:text-[#14293D]">
               Обмін, повернення і гарантія
             </Link>
-            <Link href="/sitemap.xml" className="block text-xs text-[#737B75] hover:text-[#292E2B]">
+            <Link href="/sitemap.xml" className="block text-xs text-[#737B75] hover:text-[#14293D]">
               Карта сайту (sitemap.xml)
             </Link>
           </div>
@@ -339,7 +284,7 @@ export function StoreShell({
               <button
                 type="button"
                 onClick={closeCart}
-                className="text-sm text-[#737B75] hover:text-[#292E2B]"
+                className="text-sm text-[#737B75] hover:text-[#14293D]"
               >
                 Закрити ✕
               </button>
@@ -366,7 +311,7 @@ export function StoreShell({
                       <Link
                         href={`/product/${item.slug}`}
                         onClick={closeCart}
-                        className="font-medium text-sm text-[#292E2B] hover:underline block truncate"
+                        className="font-medium text-sm text-[#14293D] hover:underline block truncate"
                       >
                         {item.title}
                       </Link>
@@ -418,7 +363,7 @@ export function StoreShell({
                 <button
                   type="button"
                   onClick={openCheckout}
-                  className="w-full py-3 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-sm font-medium transition-colors"
+                  className="w-full py-3 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] text-white text-sm font-medium transition-colors"
                 >
                   Перейти до оформлення →
                 </button>
@@ -445,7 +390,7 @@ export function StoreShell({
               <button
                 type="button"
                 onClick={closeCompare}
-                className="text-sm text-[#737B75] hover:text-[#292E2B]"
+                className="text-sm text-[#737B75] hover:text-[#14293D]"
               >
                 Закрити ✕
               </button>
@@ -472,12 +417,12 @@ export function StoreShell({
                           <Link
                             href={`/product/${p.slug}`}
                             onClick={closeCompare}
-                            className="font-semibold text-[#292E2B] hover:underline block"
+                            className="font-semibold text-[#14293D] hover:underline block"
                           >
                             {p.title}
                           </Link>
                           <div className="flex items-center justify-between mt-1">
-                            <span className="text-[#7F9083] font-semibold">{formatUah(p.price)}</span>
+                            <span className="text-[#3C7BA3] font-semibold">{formatUah(p.price)}</span>
                             <button
                               type="button"
                               onClick={() => toggleCompare(p.sku)}
@@ -492,10 +437,10 @@ export function StoreShell({
                   </thead>
                   <tbody className="divide-y divide-[#ECEBEB]">
                     {comparisonRows(comparedProducts).map(({ label, values }) => (
-                      <tr key={label} className={new Set(values).size > 1 ? 'bg-[#7F9083]/10' : ''}>
+                      <tr key={label} className={new Set(values).size > 1 ? 'bg-[#3C7BA3]/10' : ''}>
                         <th scope="row" className="py-2.5 pr-4 font-medium text-[#737B75]">{label}</th>
                         {comparedProducts.map((product, index) => (
-                          <td key={product.sku} className="py-2.5 px-3 text-[#292E2B]">
+                          <td key={product.sku} className="py-2.5 px-3 text-[#14293D]">
                             {values[index]}
                           </td>
                         ))}
@@ -521,7 +466,7 @@ export function StoreShell({
           >
             <div className="flex items-center justify-between pb-4 border-b border-[#ECEBEB]">
               <div>
-                <p className="text-xs tracking-[0.08em] text-[#7F9083] font-medium">
+                <p className="text-xs tracking-[0.08em] text-[#3C7BA3] font-medium">
                   HYDRONOM · ОФОРМЛЕННЯ ЗАМОВЛЕННЯ
                 </p>
                 <h3 className="font-display font-semibold text-xl mt-0.5">
@@ -531,7 +476,7 @@ export function StoreShell({
               <button
                 type="button"
                 onClick={closeCheckout}
-                className="text-sm text-[#737B75] hover:text-[#292E2B]"
+                className="text-sm text-[#737B75] hover:text-[#14293D]"
               >
                 Закрити ✕
               </button>
@@ -540,7 +485,7 @@ export function StoreShell({
             <form onSubmit={handleCheckoutSubmit} className="mt-6 space-y-6">
               {/* 1. Контакти */}
               <div className="space-y-3">
-                <h4 className="font-medium text-sm text-[#292E2B]">1. Контактні дані отримувача</h4>
+                <h4 className="font-medium text-sm text-[#14293D]">1. Контактні дані отримувача</h4>
                 <div className="grid sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs text-[#737B75] mb-1">Прізвище (кирилицею) *</label>
@@ -580,7 +525,7 @@ export function StoreShell({
 
               {/* 2. Доставка */}
               <div className="space-y-3 pt-2 border-t border-[#ECEBEB]">
-                <h4 className="font-medium text-sm text-[#292E2B]">2. Доставка</h4>
+                <h4 className="font-medium text-sm text-[#14293D]">2. Доставка</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   {(
                     [
@@ -602,8 +547,8 @@ export function StoreShell({
                       }}
                       className={`py-2.5 px-3 rounded-[6px] border font-medium transition-colors ${
                         deliveryType === opt.id
-                          ? 'border-[#292E2B] bg-[#292E2B] text-white'
-                          : 'border-[#ECEBEB] bg-[#F7F8F6] text-[#292E2B]'
+                          ? 'border-[#14293D] bg-[#14293D] text-white'
+                          : 'border-[#ECEBEB] bg-[#F7F8F6] text-[#14293D]'
                       }`}
                     >
                       {opt.label}
@@ -613,7 +558,7 @@ export function StoreShell({
 
                 {deliveryType === 'pickup' ? (
                   <div className="p-3.5 rounded-[6px] bg-[#F7F8F6] border border-[#ECEBEB] text-xs text-[#737B75]">
-                    Самовивіз із шоуруму Hydronom: <strong className="text-[#292E2B]">м. Чернівці, вул. Шухевича, 7</strong> ({STORE_INFO.schedule}) — Безкоштовно.
+                    Самовивіз із шоуруму Hydronom: <strong className="text-[#14293D]">м. Чернівці, вул. Шухевича, 7</strong> ({STORE_INFO.schedule}) — Безкоштовно.
                   </div>
                 ) : (
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -710,18 +655,18 @@ export function StoreShell({
 
               {/* 3. Оплата */}
               <div className="space-y-3 pt-2 border-t border-[#ECEBEB]">
-                <h4 className="font-medium text-sm text-[#292E2B]">3. Спосіб оплати</h4>
+                <h4 className="font-medium text-sm text-[#14293D]">3. Спосіб оплати</h4>
                 <div className="grid sm:grid-cols-2 gap-3 text-xs">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('iban')}
                     className={`p-3.5 rounded-[6px] border text-left transition-colors ${
                       paymentMethod === 'iban'
-                        ? 'border-[#7F9083] bg-[#7F9083]/10'
+                        ? 'border-[#3C7BA3] bg-[#3C7BA3]/10'
                         : 'border-[#ECEBEB]'
                     }`}
                   >
-                    <p className="font-semibold text-sm text-[#292E2B]">
+                    <p className="font-semibold text-sm text-[#14293D]">
                       Оплата за реквізитами ФОП (IBAN)
                     </p>
                     <p className="text-[#737B75] mt-0.5">
@@ -734,11 +679,11 @@ export function StoreShell({
                     onClick={() => setPaymentMethod('cod')}
                     className={`p-3.5 rounded-[6px] border text-left transition-colors ${
                       paymentMethod === 'cod'
-                        ? 'border-[#292E2B] bg-[#F7F8F6]'
+                        ? 'border-[#14293D] bg-[#F7F8F6]'
                         : 'border-[#ECEBEB]'
                     }`}
                   >
-                    <p className="font-semibold text-sm text-[#292E2B]">
+                    <p className="font-semibold text-sm text-[#14293D]">
                       Післяплата (при отриманні)
                     </p>
                     <p className="text-[#737B75] mt-0.5">
@@ -748,20 +693,20 @@ export function StoreShell({
                 </div>
 
                 {paymentMethod === 'iban' && (
-                  <div className="p-4 rounded-[8px] bg-[#F7F8F6] border border-[#7F9083]/50 text-xs space-y-1.5">
-                    <p className="font-semibold text-[#292E2B]">
+                  <div className="p-4 rounded-[8px] bg-[#F7F8F6] border border-[#3C7BA3]/50 text-xs space-y-1.5">
+                    <p className="font-semibold text-[#14293D]">
                       Реквізити ФОП ({OWNER_PAYMENT_DETAILS.bank}, МФО {OWNER_PAYMENT_DETAILS.mfo}):
                     </p>
                     <p>
                       Отримувач: <strong>{OWNER_PAYMENT_DETAILS.recipient}</strong> (Код:{' '}
                       <span className="font-mono">{OWNER_PAYMENT_DETAILS.edrpou}</span>)
                     </p>
-                    <p className="font-mono font-semibold text-[#292E2B] break-all">
+                    <p className="font-mono font-semibold text-[#14293D] break-all">
                       IBAN: {OWNER_PAYMENT_DETAILS.iban}
                     </p>
                     <p>
                       Призначення платежу:{' '}
-                      <strong className="text-[#7F9083]">{OWNER_PAYMENT_DETAILS.purpose}</strong>
+                      <strong className="text-[#3C7BA3]">{OWNER_PAYMENT_DETAILS.purpose}</strong>
                     </p>
                   </div>
                 )}
@@ -788,8 +733,8 @@ export function StoreShell({
 
               <p className="text-xs text-[#737B75]">
                 Натискаючи «Підтвердити замовлення», ви погоджуєтесь з{' '}
-                <Link href="/oferta" className="underline hover:text-[#292E2B]">офертою</Link> та{' '}
-                <Link href="/politika-konfidentsiynosti" className="underline hover:text-[#292E2B]">
+                <Link href="/oferta" className="underline hover:text-[#14293D]">офертою</Link> та{' '}
+                <Link href="/politika-konfidentsiynosti" className="underline hover:text-[#14293D]">
                   політикою конфіденційності
                 </Link>.
               </p>
@@ -797,7 +742,7 @@ export function StoreShell({
               <div className="pt-3 border-t border-[#ECEBEB] flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <span className="text-xs text-[#737B75] block">Підсумкова сума:</span>
-                  <span className="font-display font-semibold text-xl text-[#292E2B]">
+                  <span className="font-display font-semibold text-xl text-[#14293D]">
                     {formatUah(totalSum)}
                   </span>
                 </div>
@@ -805,7 +750,7 @@ export function StoreShell({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-7 py-3 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] disabled:opacity-60 text-white text-sm font-medium transition-colors"
+                  className="px-7 py-3 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] disabled:opacity-60 text-white text-sm font-medium transition-colors"
                 >
                   {submitting ? 'Оформлюємо...' : 'Підтвердити замовлення'}
                 </button>
@@ -817,7 +762,7 @@ export function StoreShell({
 
       {/* TOAST */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-[8px] bg-[#292E2B] text-white text-xs sm:text-sm shadow-lg">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-[8px] bg-[#14293D] text-white text-xs sm:text-sm shadow-lg">
           {toastMessage}
         </div>
       )}

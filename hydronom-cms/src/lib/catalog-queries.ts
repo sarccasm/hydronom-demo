@@ -1,6 +1,14 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
+import {
+  breadcrumbTrail,
+  buildCategoryTree,
+  findNode,
+  subtreeSlugs,
+  type CategoryNode,
+  type FlatCategory,
+} from './category-tree'
 import { getFaucetMount, getPurchaseOptions, type PurchaseOption } from './product-options'
 
 export interface StorefrontProduct {
@@ -96,11 +104,41 @@ export function mapPayloadProduct(doc: Record<string, unknown>): StorefrontProdu
   }
 }
 
-export async function getStorefrontCatalogData(): Promise<{
+/** Стара типова картинка категорії, яку Payload ставив за замовчуванням: вважаємо її порожньою. */
+const LEGACY_DEFAULT_CATEGORY_IMAGE = '/assets/faucet-chrome.jpg'
+
+function mapFlatCategory(raw: Record<string, unknown>): FlatCategory {
+  const slug = String(raw.slug ?? '')
+  let image = typeof raw.imageUrl === 'string' ? raw.imageUrl.trim() : ''
+  if (image.startsWith('./assets/')) image = image.replace('./assets/', '/assets/')
+  if (image === LEGACY_DEFAULT_CATEGORY_IMAGE) image = ''
+  const parent = raw.parent
+  const parentId = parent && typeof parent === 'object'
+    ? ((parent as Record<string, unknown>).id as string | number)
+    : ((parent as string | number | null | undefined) ?? null)
+  const filterSpecs = Array.isArray(raw.filterSpecs)
+    ? raw.filterSpecs
+      .map((item) => (item && typeof item === 'object' ? String((item as Record<string, unknown>).key ?? '').trim() : ''))
+      .filter(Boolean)
+    : []
+  return {
+    id: (raw.id as string | number) ?? slug,
+    title: String(raw.title ?? ''),
+    slug,
+    description: typeof raw.description === 'string' ? raw.description.trim() : '',
+    imageUrl: image,
+    sortOrder: typeof raw.sortOrder === 'number' ? raw.sortOrder : 100,
+    parentId,
+    filterSpecs,
+  }
+}
+
+export const getStorefrontCatalogData = cache(async (): Promise<{
   products: StorefrontProduct[]
   categories: StorefrontCategory[]
+  categoryTree: CategoryNode[]
   brands: string[]
-}> {
+}> => {
   const payload = await getPayload({ config: configPromise })
 
   const [productsRes, catsRes] = await Promise.all([
@@ -114,7 +152,7 @@ export async function getStorefrontCatalogData(): Promise<{
     payload.find({
       collection: 'categories',
       depth: 0,
-      limit: 200,
+      limit: 500,
       sort: 'sortOrder',
       overrideAccess: true,
     }),
@@ -136,25 +174,40 @@ export async function getStorefrontCatalogData(): Promise<{
     if (p.brandTitle) brandSet.add(p.brandTitle)
   }
 
-  const categories: StorefrontCategory[] = catsRes.docs.map((c) => {
-    const raw = c as unknown as Record<string, unknown>
-    const slug = String(raw.slug ?? '')
-    let img = typeof raw.imageUrl === 'string' ? raw.imageUrl : ''
-    if (img.startsWith('./assets/')) img = img.replace('./assets/', '/assets/')
-    return {
-      id: (raw.id as string | number) ?? slug,
-      title: String(raw.title ?? ''),
-      slug,
-      imageUrl: firstImgBySlug.get(slug) || img || '/assets/faucet-chrome.jpg',
-      count: countBySlug.get(slug) ?? 0,
-    }
-  })
+  const flat = catsRes.docs.map((c) => mapFlatCategory(c as unknown as Record<string, unknown>))
+  const categoryTree = buildCategoryTree(flat, countBySlug, firstImgBySlug)
+
+  const categories: StorefrontCategory[] = flat.map((c) => ({
+    id: c.id,
+    title: c.title,
+    slug: c.slug,
+    imageUrl: firstImgBySlug.get(c.slug) || c.imageUrl || '/assets/category-placeholder.svg',
+    count: countBySlug.get(c.slug) ?? 0,
+  }))
 
   return {
     products,
     categories,
+    categoryTree,
     brands: Array.from(brandSet).sort((a, b) => a.localeCompare(b, 'uk')),
   }
+})
+
+/** Дані сторінки категорії: вузол дерева, хлібні крихти й товари з усього піддерева. */
+export async function getCategoryPageData(slug: string): Promise<{
+  node: CategoryNode
+  trail: CategoryNode[]
+  products: StorefrontProduct[]
+  brands: string[]
+} | null> {
+  const { products, categoryTree } = await getStorefrontCatalogData()
+  const node = findNode(categoryTree, slug)
+  if (!node) return null
+  const slugs = new Set(subtreeSlugs(node))
+  const inCategory = products.filter((product) => slugs.has(product.categorySlug))
+  const brands = Array.from(new Set(inCategory.map((product) => product.brandTitle)))
+    .sort((a, b) => a.localeCompare(b, 'uk'))
+  return { node, trail: breadcrumbTrail(categoryTree, slug), products: inCategory, brands }
 }
 
 export const getProductBySlug = cache(async (slug: string): Promise<{
@@ -206,39 +259,3 @@ export const getProductBySlug = cache(async (slug: string): Promise<{
 
   return { product, related }
 })
-
-export const getCategoryBySlug = cache(async (slug: string) => {
-  const payload = await getPayload({ config: configPromise })
-  const { docs } = await payload.find({
-    collection: 'categories',
-    where: { slug: { equals: slug } },
-    depth: 0,
-    limit: 1,
-    overrideAccess: false,
-  })
-  const category = docs[0]
-  if (!category) return null
-
-  return {
-    id: category.id,
-    slug,
-    title: String(category.title),
-    description: typeof category.description === 'string' ? category.description.trim() : '',
-  }
-})
-
-export async function getCategoryProducts(categoryId: string | number) {
-  const { docs } = await (await getPayload({ config: configPromise })).find({
-    collection: 'products',
-    where: { category: { equals: categoryId } },
-    depth: 1,
-    pagination: false,
-    sort: 'createdAt',
-    overrideAccess: false,
-  })
-  const products = docs.map((doc) => mapPayloadProduct(doc as unknown as Record<string, unknown>))
-  const brands = Array.from(new Set(products.map((product) => product.brandTitle)))
-    .sort((a, b) => a.localeCompare(b, 'uk'))
-
-  return { products, brands }
-}

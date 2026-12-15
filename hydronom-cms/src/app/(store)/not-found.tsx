@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <section className="max-w-[640px] mx-auto px-4 sm:px-6 py-24 text-center">
       <p className="text-xs tracking-[0.2em] text-[#737B75] uppercase">Помилка 404</p>
-      <h1 className="font-display text-3xl font-semibold text-[#292E2B] mt-3">
+      <h1 className="font-display text-3xl font-semibold text-[#14293D] mt-3">
         Сторінку не знайдено
       </h1>
       <p className="mt-4 text-sm text-[#737B75]">
@@ -21,13 +21,13 @@ export default function NotFound() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="px-6 py-3 rounded-[6px] bg-[#292E2B] hover:bg-[#1a1e1c] text-white text-sm font-medium"
+          className="px-6 py-3 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] text-white text-sm font-medium"
         >
           На головну
         </Link>
         <Link
           href="/#catalog"
-          className="px-6 py-3 rounded-[6px] border border-[#ECEBEB] text-[#292E2B] text-sm font-medium hover:bg-[#F7F8F6]"
+          className="px-6 py-3 rounded-[6px] border border-[#ECEBEB] text-[#14293D] text-sm font-medium hover:bg-[#F7F8F6]"
         >
           До каталогу
         </Link>
