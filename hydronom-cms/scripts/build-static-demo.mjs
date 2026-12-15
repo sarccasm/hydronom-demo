@@ -92,8 +92,20 @@ async function waitForServer() {
   throw new Error('Сервер не запустився за 3 хвилини.')
 }
 
+/** fetch із повторами: у перші секунди сервер ще завантажує каталог і може обірвати з'єднання. */
+async function fetchRetry(url, attempts = 5) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url)
+    } catch (error) {
+      if (attempt >= attempts) throw error
+      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt))
+    }
+  }
+}
+
 async function getJson(url) {
-  const res = await fetch(url)
+  const res = await fetchRetry(url)
   if (!res.ok) throw new Error(`${url}: ${res.status}`)
   return res.json()
 }
@@ -132,7 +144,7 @@ try {
 
   const failed = []
   for (const route of routes) {
-    const res = await fetch(`${ORIGIN}${BASE}${route}`)
+    const res = await fetchRetry(`${ORIGIN}${BASE}${route}`)
     if (res.status !== 200) {
       failed.push(`${route}: ${res.status}`)
       continue

@@ -1,0 +1,28 @@
+Фото демонстраційного каталогу: безкоштовні знімки з Pexels (https://www.pexels.com/license/ — вільне використання, у тому числі комерційне, без обов'язкової атрибуції).
+Файли ph-*.jpg обрізані до квадрата й стиснуті; одному знімку можуть відповідати кілька файлів (різні кадри).
+Замінюються реальними фото товарів із каталогів постачальників або власними (колонка image_url у CSV або адмінка).
+
+https://www.pexels.com/photo/9551366/  — настінний котел у шафі
+https://www.pexels.com/photo/7859953/  — ремонт котла, циркуляційний насос
+https://www.pexels.com/photo/6045338/  — білий радіатор
+https://www.pexels.com/photo/4819052/  — чавунний радіатор
+https://www.pexels.com/photo/6970057/  — чорний радіатор
+https://www.pexels.com/photo/7937299/  — колектор теплої підлоги
+https://www.pexels.com/photo/7937300/  — манометр і насос на колекторі
+https://www.pexels.com/photo/12142829/  — пластикові труби на стіні
+https://www.pexels.com/photo/5691485/  — біла труба
+https://www.pexels.com/photo/3721272/  — мідні труби
+https://www.pexels.com/photo/12265849/  — кран-вентиль
+https://www.pexels.com/photo/13312223/  — вентилі й труби
+https://www.pexels.com/photo/4494653/  — лічильники води
+https://www.pexels.com/photo/37627673/  — дренажна труба в траншеї
+https://www.pexels.com/photo/29301874/  — пластикові труби
+https://www.pexels.com/photo/29274530/  — каналізаційні труби
+https://www.pexels.com/photo/3994846/  — злив у раковині
+https://www.pexels.com/photo/40129697/  — насосна станція
+https://www.pexels.com/photo/12726229/  — фільтри для води
+https://www.pexels.com/photo/36926327/  — ємності для очищення води
+https://www.pexels.com/photo/20661422/  — вода з крана
+https://www.pexels.com/photo/7616651/  — кімнатний термостат
+https://www.pexels.com/photo/36818203/  — розумний термостат
+https://www.pexels.com/photo/19841119/  — реле автоматики

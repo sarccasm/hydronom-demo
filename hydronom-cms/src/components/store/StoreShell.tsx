@@ -191,7 +191,7 @@ export function StoreShell({
           Демонстраційна версія: товари умовні, кошик працює в браузері, оформлення замовлення й адмінка вимкнені.
         </div>
       )}
-      <StoreHeader categories={categoryTree} />
+      <StoreHeader categories={categoryTree} products={allProducts} />
 
       {/* MAIN CONTENT */}
       <main className="flex-1">{children}</main>

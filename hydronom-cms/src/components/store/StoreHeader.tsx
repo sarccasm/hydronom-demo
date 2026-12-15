@@ -1,11 +1,13 @@
 'use client'
 
-import { ChevronDown, Clock, Heart, MapPin, Menu, Scale, Search, ShoppingCart, Tag, X } from 'lucide-react'
+import { ChevronDown, Clock, Heart, MapPin, Menu, Scale, ShoppingCart, Tag, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import type { CategoryNode } from '@/lib/category-tree'
+import type { SuggestProduct } from '@/lib/search-suggest'
 import { STORE_INFO } from '@/lib/store-config'
+import { SearchBox } from './SearchBox'
 import { useStore } from './StoreContext'
 
 const INFO_LINKS = [
@@ -16,33 +18,7 @@ const INFO_LINKS = [
   { href: '/kontakty', label: 'Контакти' },
 ]
 
-// У демонстраційній версії сайт стоїть не в корені домену, а форма не отримує basePath автоматично.
-const SEARCH_ACTION =
-  (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + (process.env.NEXT_PUBLIC_DEMO === 'true' ? '/poshuk/' : '/poshuk')
-
-function SearchForm({ className = '', onDone }: { className?: string; onDone?: () => void }) {
-  return (
-    <form action={SEARCH_ACTION} method="get" role="search" onSubmit={onDone} className={`flex ${className}`}>
-      <label htmlFor="header-search" className="sr-only">Пошук товару, бренду, артикулу</label>
-      <input
-        id="header-search"
-        name="q"
-        type="search"
-        placeholder="Пошук товару, бренду, артикулу…"
-        className="min-w-0 flex-1 px-4 py-2.5 rounded-l-[8px] bg-white border border-r-0 border-[#D5DAE0] focus:border-[#14293D] outline-none text-sm"
-      />
-      <button
-        type="submit"
-        aria-label="Знайти"
-        className="px-4 rounded-r-[8px] bg-[#14293D] hover:bg-[#0E1E2E] text-white flex items-center justify-center"
-      >
-        <Search className="size-5" aria-hidden="true" />
-      </button>
-    </form>
-  )
-}
-
-export function StoreHeader({ categories }: { categories: CategoryNode[] }) {
+export function StoreHeader({ categories, products }: { categories: CategoryNode[]; products: SuggestProduct[] }) {
   const pathname = usePathname()
   const { cart, wishlist, compareList, openCart, openCompare } = useStore()
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0)
@@ -123,7 +99,7 @@ export function StoreHeader({ categories }: { categories: CategoryNode[] }) {
             </span>
           </Link>
 
-          <SearchForm className="hidden md:flex flex-1 max-w-2xl mx-auto" />
+          <SearchBox products={products} categories={categories} className="hidden md:block flex-1 max-w-2xl mx-auto" />
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2 text-xs text-[#14293D]">
             <Link
@@ -254,7 +230,7 @@ export function StoreHeader({ categories }: { categories: CategoryNode[] }) {
         {/* Мобільне меню */}
         {mobileOpen && (
           <div className="md:hidden border-t border-[#ECEBEB] bg-white max-h-[calc(100vh-4rem)] overflow-y-auto px-4 py-4 space-y-4">
-            <SearchForm />
+            <SearchBox products={products} categories={categories} />
             <ul className="divide-y divide-[#ECEBEB] text-sm">
               {categories.map((node) => (
                 <li key={node.slug}>
