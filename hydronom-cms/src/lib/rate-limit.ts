@@ -54,12 +54,18 @@ function readPositiveInt(raw: string | undefined, fallback: number): number {
   return Number.isInteger(n) && n >= 0 ? n : fallback
 }
 
-/** IP клієнта з заголовків реверс-проксі (перший у x-forwarded-for) або 'unknown'. */
-export function getClientIp(headers: Headers): string {
+/**
+ * IP клієнта з заголовків реверс-проксі. Заголовки довіряються лише коли сервер стоїть
+ * за своїм проксі (TRUST_PROXY=true). Інакше клієнт може підставити будь-який IP і
+ * обійти ліміт, тож повертаємо 'unknown' (працює ліміт за телефоном).
+ * Береться останній IP у x-forwarded-for: його дописує проксі, а перший може підробити клієнт.
+ */
+export function getClientIp(headers: Headers, trustProxy = process.env.TRUST_PROXY === 'true'): string {
+  if (!trustProxy) return 'unknown'
   const forwarded = headers.get('x-forwarded-for')
   if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim()
-    if (first) return first
+    const last = forwarded.split(',').map((s) => s.trim()).filter(Boolean).pop()
+    if (last) return last
   }
   return headers.get('x-real-ip')?.trim() || 'unknown'
 }

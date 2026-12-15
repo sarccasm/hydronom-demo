@@ -23,10 +23,15 @@ describe('SlidingWindowLimiter', () => {
 })
 
 describe('getClientIp', () => {
-  it('бере перший IP з x-forwarded-for', () => {
-    assert.equal(getClientIp(new Headers({ 'x-forwarded-for': '1.2.3.4, 10.0.0.1' })), '1.2.3.4')
-    assert.equal(getClientIp(new Headers({ 'x-real-ip': '5.6.7.8' })), '5.6.7.8')
-    assert.equal(getClientIp(new Headers()), 'unknown')
+  it('без TRUST_PROXY не довіряє заголовкам (захист від підробки IP)', () => {
+    assert.equal(getClientIp(new Headers({ 'x-forwarded-for': '9.9.9.9' }), false), 'unknown')
+    assert.equal(getClientIp(new Headers({ 'x-real-ip': '5.6.7.8' }), false), 'unknown')
+  })
+
+  it('з TRUST_PROXY бере останній IP з x-forwarded-for', () => {
+    assert.equal(getClientIp(new Headers({ 'x-forwarded-for': '1.2.3.4, 10.0.0.1' }), true), '10.0.0.1')
+    assert.equal(getClientIp(new Headers({ 'x-real-ip': '5.6.7.8' }), true), '5.6.7.8')
+    assert.equal(getClientIp(new Headers(), true), 'unknown')
   })
 })
 
