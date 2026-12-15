@@ -68,6 +68,7 @@ export function StoreShell({
   const [submitError, setSubmitError] = useState<string | null>(null)
   const requestKey = useRef('')
   const [cityLookupFailed, setCityLookupFailed] = useState(false)
+  const [cityNotFound, setCityNotFound] = useState(false)
   const [warehouseLookupFailed, setWarehouseLookupFailed] = useState(false)
 
   useEffect(() => {
@@ -78,6 +79,7 @@ export function StoreShell({
         .then((cities) => {
           if (controller.signal.aborted) return
           setCityOptions(cities)
+          setCityNotFound(cities.length === 0)
           setShowCityDropdown(true)
         })
         .catch(() => {
@@ -114,6 +116,7 @@ export function StoreShell({
     setCityRef('')
     setCityOptions([])
     setCityLookupFailed(false)
+    setCityNotFound(false)
     setShowCityDropdown(false)
     setDestination('')
     setWarehouses([])
@@ -585,6 +588,9 @@ export function StoreShell({
                       />
                       {cityLookupFailed && (
                         <p role="status" className="mt-1 text-xs text-[#737B75]">Підказки недоступні. Вкажіть місто вручну.</p>
+                      )}
+                      {cityNotFound && !cityLookupFailed && (
+                        <p role="status" className="mt-1 text-xs text-[#737B75]">Такого населеного пункту не знайдено. Перевірте назву.</p>
                       )}
                       {showCityDropdown && cityOptions.length > 0 && (
                         <div className="absolute z-30 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-[#ECEBEB] rounded-[6px] shadow-lg text-xs">

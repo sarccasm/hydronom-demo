@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getClientIp, SlidingWindowLimiter } from '@/lib/rate-limit'
+import { buildNpBody, NP_ENDPOINT, parseNpResult } from '@/lib/novaposhta'
 import { TtlCache } from '@/lib/ttl-cache'
 
-const ENDPOINT = 'https://api.novaposhta.ua/v2.0/json/'
 const CITY_REF = /^[a-f0-9-]{36}$/i
 
 // Підказки міст і відділень відкриті для всіх, тому без ліміту їх можна використати,
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
   const kind = params.get('kind')
   const query = (params.get('q') ?? '').trim()
   const city = params.get('city') ?? ''
+  const postomat = params.get('type') === 'postomat'
 
   if (query.length > 80 || (kind === 'city' ? query.length < 2 : kind !== 'warehouse' || !CITY_REF.test(city))) {
     return NextResponse.json({ error: 'Некоректні параметри пошуку.' }, { status: 400 })
@@ -45,30 +46,21 @@ export async function GET(request: Request) {
   if (ip !== 'unknown') limiters.byIp.record(ip)
   limiters.global.record('all')
 
-  const cacheKey = `${kind}|${city}|${query.toLocaleLowerCase('uk')}`
+  const cacheKey = `${kind}|${city}|${postomat ? 'p' : 'b'}|${query.toLocaleLowerCase('uk')}`
   const cachedResult = lookupCache.get(cacheKey)
   if (cachedResult !== undefined) return NextResponse.json(cachedResult)
 
   try {
-    const response = await fetch(ENDPOINT, {
+    const response = await fetch(NP_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        apiKey: process.env.NOVA_POSHTA_API_KEY ?? '',
-        modelName: 'Address',
-        calledMethod: kind === 'city' ? 'searchSettlements' : 'getWarehouses',
-        methodProperties: kind === 'city'
-          ? { CityName: query, Limit: '12', Page: '1' }
-          : { CityRef: city, FindByString: query, Limit: '60', Page: '1' },
-      }),
+      body: JSON.stringify(buildNpBody(kind as 'city' | 'warehouse', query, city, process.env.NOVA_POSHTA_API_KEY ?? '', postomat)),
       signal: AbortSignal.timeout(5000),
     })
-    const result = await response.json()
-    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+    const payload = parseNpResult(kind as 'city' | 'warehouse', await response.json())
+    if (!response.ok || !payload) {
       throw new Error('Nova Poshta lookup failed')
     }
-
-    const payload = kind === 'city' ? result.data[0]?.Addresses ?? [] : result.data
     lookupCache.set(cacheKey, payload)
     return NextResponse.json(payload)
   } catch {
