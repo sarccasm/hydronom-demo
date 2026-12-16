@@ -263,7 +263,7 @@ export async function POST(request: Request) {
         collection: 'orders',
         overrideAccess: true,
         req,
-        context: { skipTelegramSync: true },
+        context: { skipTelegramSync: true, stockReserved: true },
         data: {
           orderNumber,
           publicToken,

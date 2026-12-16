@@ -1,8 +1,56 @@
 import crypto from 'node:crypto'
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type Payload, type PayloadRequest } from 'payload'
 import { isOwner } from '../lib/access'
-import { releaseOrderStock } from '../lib/order-stock'
+import { assertOrderStockAvailable, releaseOrderStock, reserveOrderStock } from '../lib/order-stock'
 import { syncOrderWithTelegram } from '../lib/telegram-sync'
+
+type ItemDraft = {
+  productSku?: unknown
+  title?: unknown
+  color?: unknown
+  quantity?: unknown
+  unitPrice?: unknown
+}
+
+/** Заповнює назву, колір і ціну з каталогу, якщо менеджер їх не вписав. Сайт передає їх сам. */
+async function fillItemsFromCatalog(payload: Payload, items: ItemDraft[], req?: Partial<PayloadRequest>) {
+  for (const item of items) {
+    const sku = typeof item.productSku === 'string' ? item.productSku.trim() : ''
+    if (!sku) continue
+    item.productSku = sku
+    const hasPrice = item.unitPrice !== undefined && item.unitPrice !== null && item.unitPrice !== ''
+    if (hasPrice && item.title) continue
+
+    const found = await payload.find({
+      collection: 'products',
+      where: { or: [{ sku: { equals: sku } }, { 'variants.sku': { equals: sku } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+      req,
+    })
+    const product = found.docs[0]
+    if (!product) {
+      if (!hasPrice) {
+        throw new APIError(`Товар з артикулом "${sku}" не знайдено в каталозі.`, 400, null, true)
+      }
+      continue
+    }
+    const variant = product.variants?.find((v) => v.sku === sku)
+    if (!hasPrice) item.unitPrice = variant ? variant.price : product.price
+    if (!item.title) item.title = product.title
+    if (!item.color && variant?.finish) item.color = variant.finish
+  }
+}
+
+/** Сума в гривнях, рахується в копійках, щоб не було похибок округлення. */
+function sumItemsUah(items: ItemDraft[]): number {
+  const cents = items.reduce(
+    (total, item) => total + Math.round(Number(item.unitPrice ?? 0) * 100) * Number(item.quantity ?? 0),
+    0,
+  )
+  return Math.round(cents) / 100
+}
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -33,14 +81,22 @@ export const Orders: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [
-      ({ data, operation }) => {
+      async ({ data, operation, req }) => {
         if (!data) return data
         if (operation === 'create') {
           if (!data.publicToken) {
             data.publicToken = crypto.randomBytes(16).toString('hex')
           }
           if (!data.orderNumber) {
-            data.orderNumber = `HD-${Date.now().toString().slice(-6)}`
+            // Номер «№0005» — як на сайті: наступний після останнього замовлення
+            const latest = await req.payload.find({
+              collection: 'orders', limit: 1, sort: '-id', depth: 0, overrideAccess: true, req,
+            })
+            data.orderNumber = `№${String((latest.docs[0]?.id ?? 0) + 1).padStart(4, '0')}`
+          }
+          if (Array.isArray(data.items)) {
+            await fillItemsFromCatalog(req.payload, data.items, req)
+            data.totalAmount = sumItemsUah(data.items)
           }
         }
         if (data.customerLastName || data.customerFirstName) {
@@ -51,7 +107,11 @@ export const Orders: CollectionConfig = {
       },
     ],
     beforeChange: [
-      ({ data, operation, originalDoc }) => {
+      async ({ data, operation, originalDoc, req, context }) => {
+        // Замовлення з сайту вже перевірені й списані в checkout; решту (з адмінки) перевіряємо тут
+        if (operation === 'create' && !context?.stockReserved && Array.isArray(data?.items)) {
+          await assertOrderStockAvailable(req.payload, data.items, req)
+        }
         // Товар скасованого замовлення вже повернуто на склад — «воскресити» замовлення не можна
         if (
           operation === 'update' &&
@@ -72,6 +132,9 @@ export const Orders: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, operation, req, context }) => {
+        if (operation === 'create' && !context?.stockReserved) {
+          await reserveOrderStock(req.payload, doc.items, req)
+        }
         if (context?.skipStockRelease) return doc
         const becameCancelled =
           operation === 'update' && doc.status === 'cancelled' && previousDoc?.status !== 'cancelled'
@@ -109,10 +172,10 @@ export const Orders: CollectionConfig = {
           name: 'orderNumber',
           label: 'Номер замовлення',
           type: 'text',
-          required: true,
+          required: false,
           unique: true,
           index: true,
-          admin: { width: '30%' },
+          admin: { width: '30%', readOnly: true, description: 'Присвоюється автоматично' },
         },
         {
           name: 'status',
@@ -146,12 +209,10 @@ export const Orders: CollectionConfig = {
       name: 'publicToken',
       label: 'Захищений токен сторінки статусу клієнта (/order/...)',
       type: 'text',
-      required: true,
+      required: false,
       unique: true,
       index: true,
-      admin: {
-        readOnly: true,
-      },
+      admin: { hidden: true },
     },
     {
       name: 'requestKey',
@@ -159,10 +220,7 @@ export const Orders: CollectionConfig = {
       type: 'text',
       unique: true,
       index: true,
-      admin: {
-        position: 'sidebar',
-        readOnly: true,
-      },
+      admin: { hidden: true },
     },
     {
       type: 'row',
@@ -251,9 +309,9 @@ export const Orders: CollectionConfig = {
           name: 'totalAmount',
           label: 'Загальна сума замовлення (₴)',
           type: 'number',
-          required: true,
+          required: false,
           min: 0,
-          admin: { width: '50%' },
+          admin: { width: '50%', readOnly: true, description: 'Рахується з позицій автоматично' },
         },
       ],
     },
@@ -268,22 +326,23 @@ export const Orders: CollectionConfig = {
       type: 'array',
       required: true,
       minRows: 1,
+      access: { update: () => false },
       fields: [
         {
           type: 'row',
           fields: [
             {
               name: 'productSku',
-              label: 'Артикул',
+              label: 'Артикул товару або варіанта',
               type: 'text',
               required: true,
-              admin: { width: '20%' },
+              admin: { width: '20%', description: 'Як у каталозі' },
             },
             {
               name: 'title',
               label: 'Назва товару',
               type: 'text',
-              required: true,
+              required: false,
               admin: { width: '40%' },
             },
             {
@@ -302,9 +361,9 @@ export const Orders: CollectionConfig = {
             },
             {
               name: 'unitPrice',
-              label: 'Ціна за од. (₴)',
+              label: 'Ціна за од. (₴) — порожньо: з каталогу',
               type: 'number',
-              required: true,
+              required: false,
               min: 0,
               admin: { width: '15%' },
             },
@@ -317,33 +376,33 @@ export const Orders: CollectionConfig = {
       label: 'Товар повернуто на склад після скасування',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar', readOnly: true },
+      admin: { hidden: true },
     },
     {
       name: 'telegramChatId',
       label: 'Telegram Chat ID',
       type: 'text',
-      admin: { position: 'sidebar', readOnly: true },
+      admin: { hidden: true },
     },
     {
       name: 'telegramMessageId',
       label: 'Telegram Message ID',
       type: 'number',
-      admin: { position: 'sidebar', readOnly: true },
+      admin: { hidden: true },
     },
     {
       name: 'deliveryAttempts',
       label: 'Спроб доставки в Telegram',
       type: 'number',
       defaultValue: 0,
-      admin: { position: 'sidebar', readOnly: true },
+      admin: { hidden: true },
     },
     {
       name: 'nextDeliveryAt',
       label: 'Наступний повтор відправки (timestamp)',
       type: 'number',
       defaultValue: 0,
-      admin: { position: 'sidebar', readOnly: true },
+      admin: { hidden: true },
     },
   ],
 }
