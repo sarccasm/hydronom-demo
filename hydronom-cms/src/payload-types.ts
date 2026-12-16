@@ -131,10 +131,13 @@ export interface UserAuthOperations {
  */
 export interface Order {
   id: number;
-  orderNumber: string;
+  /**
+   * Присвоюється автоматично
+   */
+  orderNumber?: string | null;
   status: 'new' | 'paid' | 'accepted' | 'shipped' | 'completed' | 'cancelled';
   ttn?: string | null;
-  publicToken: string;
+  publicToken?: string | null;
   requestKey?: string | null;
   customerLastName: string;
   customerFirstName: string;
@@ -144,14 +147,20 @@ export interface Order {
   city: string;
   destination: string;
   paymentMethod: 'iban' | 'cod';
-  totalAmount: number;
+  /**
+   * Рахується з позицій автоматично
+   */
+  totalAmount?: number | null;
   comment?: string | null;
   items: {
+    /**
+     * Як у каталозі
+     */
     productSku: string;
-    title: string;
+    title?: string | null;
     color?: string | null;
     quantity: number;
-    unitPrice: number;
+    unitPrice?: number | null;
     id?: string | null;
   }[];
   stockReleased?: boolean | null;

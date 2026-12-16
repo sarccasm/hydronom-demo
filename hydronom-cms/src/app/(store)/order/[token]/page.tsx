@@ -57,7 +57,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ to
         )}
       </dl>
       <div className="mb-8 rounded-xl border border-neutral-300 p-6">
-        <p className="mb-3 font-semibold">Сума замовлення {formatUah(order.totalAmount)}</p>
+        <p className="mb-3 font-semibold">Сума замовлення {formatUah(order.totalAmount ?? 0)}</p>
         {order.paymentMethod === 'iban' && ['new', 'accepted'].includes(order.status) && (
           <div className="space-y-2 text-sm">
             <h2 className="font-semibold">Реквізити для оплати</h2>
