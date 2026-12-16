@@ -519,7 +519,7 @@ export function StoreShell({
                       required
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      placeholder="Шевченко"
+                      placeholder="Петренко"
                       className="w-full px-3 py-2 rounded-[6px] border border-[#ECEBEB] text-sm"
                     />
                   </div>
@@ -530,7 +530,7 @@ export function StoreShell({
                       required
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      placeholder="Маріна"
+                      placeholder="Олена"
                       className="w-full px-3 py-2 rounded-[6px] border border-[#ECEBEB] text-sm"
                     />
                   </div>
