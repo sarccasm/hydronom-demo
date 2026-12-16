@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Адмінка Hydronom — імітація для показу</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#141414;color:#eee;font-size:14px}
+a{color:#8ab4f8;text-decoration:none;cursor:pointer}
+.top{background:#b03a2e;color:#fff;padding:8px 16px;font-size:13px;text-align:center}
+.wrap{display:flex;min-height:calc(100vh - 34px)}
+nav{width:230px;flex:none;background:#1c1c1c;border-right:1px solid #2a2a2a;padding:12px 0}
+nav h4{margin:16px 16px 6px;font-size:11px;color:#888;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+nav a{display:block;padding:7px 16px;color:#ddd}
+nav a.on,nav a:hover{background:#2a2a2a;color:#fff}
+main{flex:1;padding:24px 32px;max-width:1100px;min-width:0}
+h1{font-size:26px;margin:4px 0 14px;font-weight:600}
+h2{font-size:16px;margin:22px 0 10px;font-weight:600}
+.crumb{color:#888;font-size:13px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;background:#1c1c1c;border:1px solid #2a2a2a}
+th,td{padding:9px 10px;border-bottom:1px solid #2a2a2a;text-align:left;vertical-align:top}
+th{color:#999;font-weight:500;font-size:12px}
+tr.click:hover td{background:#242424;cursor:pointer}
+.btn{display:inline-block;padding:8px 14px;background:#e6e6e6;color:#111;border:0;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;margin:0 6px 6px 0;text-decoration:none}
+.btn.dark{background:#333;color:#eee}
+.card{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:6px;padding:16px 18px;margin-bottom:14px}
+label{display:block;color:#aaa;font-size:12px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;background:#222;color:#eee;border:1px solid #3a3a3a;border-radius:4px;font:inherit}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:6px;padding:16px;color:#eee;display:block}
+.tile:hover{border-color:#555}
+.tile b{display:block;font-size:15px;margin-bottom:4px}
+.tile span{color:#999;font-size:12px}
+.msg{padding:9px 12px;border-radius:4px;margin:10px 0;background:#263238}
+.err{background:#4a1d1d;color:#ffb4a9}
+.ok{background:#1d3a26;color:#b5f0c6}
+.muted{color:#888}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:#333;font-size:12px}
+.info p{margin:6px 0}
+.thumb{height:90px;border-radius:4px;background:linear-gradient(135deg,#2c3e50,#4b6584);margin-bottom:8px}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gallery .card{margin:0}
+</style>
+</head>
+<body>
+<div class="top">Імітація адмінки Hydronom для показу. Дані вигадані, зміни зникають після перезавантаження сторінки. Це не справжня адмінка.</div>
+<div class="wrap">
+<nav>
+  <h4>CRM та продажі</h4>
+  <a href="#orders" data-sec="orders">Замовлення клієнтів (CRM)</a>
+  <h4>Каталог магазину</h4>
+  <a href="#products" data-sec="products">Товари каталогу</a>
+  <a href="#categories" data-sec="categories">Категорії каталогу</a>
+  <a href="#brands" data-sec="brands">Бренди виробників</a>
+  <a href="#media" data-sec="media">Медіатека (Фото товарів)</a>
+  <h4>Налаштування та доступ</h4>
+  <a href="#users" data-sec="users">Користувачі (Адміни / Менеджери)</a>
+</nav>
+<main id="app"></main>
+</div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('uk-UA') + ' ₴';
+const STATUS = {new:'🟡 Нове', paid:'💳 Оплату отримано (IBAN)', accepted:'🟡 Прийнято в роботу', shipped:'📦 Відправлено / ТТН', completed:'✅ Виконано', cancelled:'❌ Скасовано'};
+const DELIVERY = {branch:'Нова Пошта — У відділення', postomat:'Нова Пошта — У поштомат', courier:"Нова Пошта — Кур'єром", pickup:'Самовивіз із шоуруму'};
+const PAYMENT = {iban:'Оплата за реквізитами ФОП (IBAN)', cod:'Післяплата (накладений платіж)'};
+
+const S = {
+  categories: [
+    {id:1, title:'Опалення', parent:null, sortOrder:10},
+    {id:2, title:'Котли', parent:1, sortOrder:10},
+    {id:3, title:'Сантехніка', parent:null, sortOrder:20},
+    {id:4, title:'Ванни', parent:3, sortOrder:10},
+    {id:5, title:'Насоси', parent:null, sortOrder:30}
+  ],
+  brands: [
+    {id:1, title:'Vaillant', country:'Німеччина'},
+    {id:2, title:'Bosch', country:'Німеччина'},
+    {id:3, title:'Ravak', country:'Чехія'},
+    {id:4, title:'Grundfos', country:'Данія'}
+  ],
+  products: [
+    {id:1, sku:'HD-8101', title:'Газовий котел Vaillant ecoTEC Pure 24 кВт', price:48900, oldPrice:null, stock:null, inStock:true, category:2, brand:1, description:'Двоконтурний газовий котел.'},
+    {id:2, sku:'HD-8102', title:'Газовий котел Bosch Condens 2300i 24 кВт', price:45200, oldPrice:49900, stock:5, inStock:true, category:2, brand:2, description:''},
+    {id:3, sku:'HD-4010', title:'Окремостояча ванна Oslo Oval', price:36500, oldPrice:null, stock:2, inStock:true, category:4, brand:3, description:''},
+    {id:4, sku:'HD-M201', title:'Циркуляційний насос Grundfos Alpha1 L 25-60', price:7900, oldPrice:null, stock:0, inStock:false, category:5, brand:4, description:''}
+  ],
+  orders: [
+    {id:1, status:'new', last:'Тестова', first:'Оксана', phone:'+380501112233', delivery:'pickup', city:'м. Чернівці', destination:'Шоурум', payment:'cod', ttn:'', items:[{sku:'HD-8101', title:'Газовий котел Vaillant ecoTEC Pure 24 кВт', qty:1, price:48900}], total:48900, date:'16.12.2026'},
+    {id:2, status:'accepted', last:'Коваленко', first:'Іван', phone:'+380671234567', delivery:'branch', city:'Київ', destination:'Відділення №12', payment:'iban', ttn:'20450000001234', items:[{sku:'HD-8102', title:'Газовий котел Bosch Condens 2300i 24 кВт', qty:1, price:45200}], total:45200, date:'15.12.2026'}
+  ],
+  users: [
+    {id:1, name:'Власник магазину', email:'owner@example.com', role:'owner'},
+    {id:2, name:'Менеджер замовлень', email:'manager@example.com', role:'manager'}
+  ],
+  media: ['kotel-vaillant.jpg', 'radiator-bathroom.jpg', 'nasos-grundfos.jpg', 'vanna-oval.jpg']
+};
+
+let flashHtml = '';
+const flash = (text, kind) => { flashHtml = `<div class="msg ${kind || ''}">${esc(text)}</div>`; };
+const catTitle = id => (S.categories.find(c => c.id === Number(id)) || {}).title || '—';
+const brandTitle = id => (S.brands.find(b => b.id === Number(id)) || {}).title || '—';
+const catPath = c => c.parent ? catTitle(c.parent) + ' › ' + c.title : c.title;
+
+function dashboard() {
+  return `<div class="crumb">Головна</div><h1>Dashboard</h1>
+  <div class="card">
+    <h2 style="margin-top:0">Оновлення товарів з Excel</h2>
+    <p class="muted" style="margin:4px 0 12px">1. Скачайте поточний прайс. 2. Відредагуйте його в Excel. 3. Оберіть файл і натисніть «Оновити товари».</p>
+    <button class="btn" onclick="downloadPrice()">Скачати поточний прайс</button>
+    <label>Файл прайсу</label>
+    <input type="file" accept=".xlsx,.csv" onchange="fakeUpload(this)" style="padding:6px">
+    <p id="upload-msg" class="muted"></p>
+  </div>
+  <h2>CRM та продажі</h2>
+  <div class="tiles"><a class="tile" href="#orders"><b>Замовлення клієнтів (CRM)</b><span>Нових: ${S.orders.filter(o => o.status === 'new').length} · Усього: ${S.orders.length}</span></a></div>
+  <h2>Каталог магазину</h2>
+  <div class="tiles">
+    <a class="tile" href="#products"><b>Товари каталогу</b><span>${S.products.length} товарів</span></a>
+    <a class="tile" href="#categories"><b>Категорії каталогу</b><span>${S.categories.length} розділів</span></a>
+    <a class="tile" href="#brands"><b>Бренди виробників</b><span>${S.brands.length} брендів</span></a>
+    <a class="tile" href="#media"><b>Медіатека (Фото товарів)</b><span>${S.media.length} файлів</span></a>
+  </div>
+  <h2>Налаштування та доступ</h2>
+  <div class="tiles"><a class="tile" href="#users"><b>Користувачі (Адміни / Менеджери)</b><span>${S.users.length} облікових записи</span></a></div>`;
+}
+
+function downloadPrice() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['Артикул','Назва','Ціна','Стара ціна','Залишок','Наявність','Категорія','Бренд'];
+  const rows = S.products.map(p => [p.sku, p.title, p.price, p.oldPrice ?? '', p.stock ?? '', p.inStock ? 'так' : 'ні', catPath(S.categories.find(c => c.id === p.category) || {title:''}), brandTitle(p.brand)]);
+  const csv = '\uFEFF' + [head, ...rows].map(r => r.map(q).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'hydronom-price-demo.csv';
+  a.click();
+}
+
+function fakeUpload(input) {
+  const f = input.files[0];
+  document.getElementById('upload-msg').textContent = f
+    ? `Файл «${f.name}» обрано. У демо він не обробляється: у справжній адмінці після «Оновити товари» ціни й залишки оновлюються.`
+    : '';
+}
+
+function productList() {
+  return `<div class="crumb">Каталог магазину</div><h1>Товари каталогу</h1>
+  <a class="btn" href="#products/new">Create New</a>
+  <table><tr><th>Артикул (SKU)</th><th>Назва товару</th><th>Ціна (₴)</th><th>Залишок (шт.)</th><th>В наявності</th><th>Категорія</th><th>Бренд</th></tr>
+  ${S.products.map(p => `<tr class="click" onclick="location.hash='#products/${p.id}'">
+    <td>${esc(p.sku)}</td><td>${esc(p.title)}</td><td>${p.price}</td>
+    <td>${p.stock === null ? '<span class="muted">не ведений</span>' : p.stock}</td>
+    <td>${p.inStock ? 'true' : 'false'}</td><td>${esc(catTitle(p.category))}</td><td>${esc(brandTitle(p.brand))}</td></tr>`).join('')}
+  </table>`;
+}
+
+function catOptions(sel) {
+  return S.categories.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(catPath(c))}</option>`).join('');
+}
+function brandOptions(sel) {
+  return S.brands.map(b => `<option value="${b.id}" ${b.id === sel ? 'selected' : ''}>${esc(b.title)}</option>`).join('');
+}
+
+function productForm(id) {
+  const p = id ? S.products.find(x => x.id === id) : {sku:'', title:'', price:'', oldPrice:null, stock:null, category:S.categories[1].id, brand:S.brands[0].id, description:''};
+  if (!p) return '<p>Товар не знайдено.</p>';
+  const title = id ? p.title : 'Новий товар';
+  return `<div class="crumb"><a href="#products">Товари каталогу</a> / ${esc(title)}</div><h1>${esc(title)}</h1>
+  <div class="card">
+    <div class="row"><div><label>Артикул (SKU)</label><input id="f-sku" value="${esc(p.sku)}"></div>
+    <div><label>Назва товару</label><input id="f-title" value="${esc(p.title)}"></div></div>
+    <div class="row"><div><label>Ціна (₴)</label><input id="f-price" type="number" value="${p.price}"></div>
+    <div><label>Стара ціна до знижки (₴, необов'язково)</label><input id="f-old" type="number" value="${p.oldPrice ?? ''}"></div></div>
+    <div class="row"><div><label>Залишок (шт.): порожньо — не ведений</label><input id="f-stock" type="number" min="0" value="${p.stock ?? ''}"></div>
+    <div><label>Категорія</label><select id="f-cat">${catOptions(p.category)}</select></div></div>
+    <div class="row"><div><label>Бренд виробника</label><select id="f-brand">${brandOptions(p.brand)}</select></div>
+    <div><label>Опис товару</label><textarea id="f-desc">${esc(p.description)}</textarea></div></div>
+    <div id="form-msg"></div>
+    <p><button class="btn" onclick="saveProduct(${id || 'null'})">Save</button> <a href="#products">Назад до списку</a></p>
+  </div>`;
+}
+
+function showErr(text) {
+  const box = document.getElementById('form-msg');
+  if (box) box.innerHTML = `<div class="msg err">${esc(text)}</div>`;
+}
+
+function saveProduct(id) {
+  const v = k => document.getElementById('f-' + k).value.trim();
+  const sku = v('sku'), title = v('title');
+  if (!sku || !title) return showErr('Заповніть артикул і назву.');
+  if (S.products.some(p => p.sku === sku && p.id !== id)) return showErr('Такий артикул уже є.');
+  const stock = v('stock') === '' ? null : Math.max(0, parseInt(v('stock'), 10));
+  const data = {sku, title, price: Number(v('price')) || 0, oldPrice: v('old') ? Number(v('old')) : null,
+    stock, category: Number(v('cat')), brand: Number(v('brand')), description: v('desc')};
+  data.inStock = stock === null ? true : stock > 0;
+  if (id) {
+    Object.assign(S.products.find(p => p.id === id), data);
+    flash('Збережено. Зміна діятиме, доки не перезавантажите сторінку.', 'ok');
+    render();
+  } else {
+    const nid = Math.max(0, ...S.products.map(p => p.id)) + 1;
+    S.products.push({id: nid, ...data});
+    flash('Товар створено.', 'ok');
+    location.hash = '#products/' + nid;
+  }
+}
+
+function orderList() {
+  return `<div class="crumb">CRM та продажі</div><h1>Замовлення клієнтів (CRM)</h1>
+  <a class="btn" href="#orders/new">Create New</a>
+  <table><tr><th>Номер замовлення</th><th>Статус замовлення</th><th>Клієнт (ПІБ)</th><th>Телефон</th><th>Сума (₴)</th><th>Спосіб оплати</th><th>Дата</th></tr>
+  ${[...S.orders].reverse().map(o => `<tr class="click" onclick="location.hash='#orders/${o.id}'">
+    <td>№${String(o.id).padStart(4, '0')}</td><td>${esc(STATUS[o.status])}</td><td>${esc(o.last + ' ' + o.first)}</td>
+    <td>${esc(o.phone)}</td><td>${o.total}</td><td>${esc(PAYMENT[o.payment])}</td><td>${esc(o.date)}</td></tr>`).join('')}
+  </table>`;
+}
+
+function orderDetail(id) {
+  const o = S.orders.find(x => x.id === id);
+  if (!o) return '<p>Замовлення не знайдено.</p>';
+  const num = '№' + String(o.id).padStart(4, '0');
+  return `<div class="crumb"><a href="#orders">Замовлення клієнтів (CRM)</a> / ${num}</div><h1>${num}</h1>
+  <div class="card info">
+    <p><b>Клієнт:</b> ${esc(o.last + ' ' + o.first)}, ${esc(o.phone)}</p>
+    <p><b>Доставка:</b> ${esc(DELIVERY[o.delivery])}${o.city ? ', ' + esc(o.city) : ''}${o.destination ? ' — ' + esc(o.destination) : ''}</p>
+    <p><b>Оплата:</b> ${esc(PAYMENT[o.payment])}</p>
+    <p><b>Сума:</b> ${fmt(o.total)}</p>
+    <table style="margin:12px 0"><tr><th>Артикул</th><th>Назва товару</th><th>К-сть</th><th>Ціна за од. (₴)</th></tr>
+      ${o.items.map(i => `<tr><td>${esc(i.sku)}</td><td>${esc(i.title)}</td><td>${i.qty}</td><td>${i.price}</td></tr>`).join('')}</table>
+    <label>Статус замовлення</label>
+    <select id="f-status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    <label>Номер ТТН Нової Пошти</label>
+    <input id="f-ttn" value="${esc(o.ttn)}" placeholder="20450000000000">
+    <div id="form-msg"></div>
+    <p><button class="btn" onclick="saveOrder(${o.id})">Save</button> <a href="#orders">Назад до списку</a></p>
+  </div>`;
+}
+
+function saveOrder(id) {
+  const o = S.orders.find(x => x.id === id);
+  const st = document.getElementById('f-status').value;
+  if (st === 'cancelled' && o.status !== 'cancelled') {
+    // Скасування повертає товар на склад, як у справжньому магазині
+    o.items.forEach(i => {
+      const p = S.products.find(x => x.sku === i.sku);
+      if (p && p.stock !== null) { p.stock += i.qty; p.inStock = p.stock > 0; }
+    });
+  }
+  o.status = st;
+  o.ttn = document.getElementById('f-ttn').value.trim();
+  flash('Замовлення збережено.', 'ok');
+  render();
+}
+
+function orderForm() {
+  return `<div class="crumb"><a href="#orders">Замовлення клієнтів (CRM)</a> / Нове</div><h1>Створити замовлення</h1>
+  <div class="card">
+    <div class="row"><div><label>Прізвище клієнта</label><input id="o-last"></div><div><label>Ім'я клієнта</label><input id="o-first"></div></div>
+    <div class="row"><div><label>Телефон (+380...)</label><input id="o-phone" placeholder="+380"></div>
+    <div><label>Спосіб отримання</label><select id="o-delivery">${Object.entries(DELIVERY).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div></div>
+    <div class="row"><div><label>Місто / Населений пункт</label><input id="o-city"></div>
+    <div><label>Відділення / Поштомат / Адреса</label><input id="o-dest"></div></div>
+    <div class="row"><div><label>Спосіб оплати</label><select id="o-pay">${Object.entries(PAYMENT).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+    <div><label>Номер замовлення і сума</label><input value="присвоюються автоматично" disabled></div></div>
+    <h2>Позиції замовлення</h2>
+    <div class="row"><div><label>Артикул товару</label><input id="o-sku" value="HD-8102"></div>
+    <div><label>К-сть</label><input id="o-qty" type="number" min="1" value="1"></div></div>
+    <p class="muted" style="margin-top:10px">Назва і ціна беруться з каталогу. Сума рахується сама. Якщо товару на складі недостатньо, замовлення не створиться.</p>
+    <div id="form-msg"></div>
+    <p><button class="btn" onclick="createOrder()">Save</button> <a href="#orders">Скасувати</a></p>
+  </div>`;
+}
+
+function createOrder() {
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('o-last') || !v('o-first') || !v('o-phone')) return showErr("Заповніть прізвище, ім'я та телефон.");
+  if (!/^\+380\d{9}$/.test(v('o-phone'))) return showErr('Телефон має бути у форматі +380XXXXXXXXX.');
+  const sku = v('o-sku');
+  const qty = parseInt(v('o-qty'), 10);
+  const p = S.products.find(x => x.sku === sku);
+  if (!p) return showErr(`Товар з артикулом "${sku}" не знайдено в каталозі.`);
+  if (!Number.isInteger(qty) || qty < 1) return showErr('Кількість має бути цілим числом від 1.');
+  if (p.stock !== null && qty > p.stock) return showErr(`На складі недостатньо товару «${p.title}»: є ${p.stock} шт., у замовленні ${qty} шт.`);
+  if (p.stock !== null) { p.stock -= qty; p.inStock = p.stock > 0; }
+  const id = Math.max(0, ...S.orders.map(o => o.id)) + 1;
+  const total = p.price * qty;
+  const d = new Date();
+  S.orders.push({id, status:'new', last:v('o-last'), first:v('o-first'), phone:v('o-phone'),
+    delivery:v('o-delivery'), city:v('o-city'), destination:v('o-dest'), payment:v('o-pay'), ttn:'',
+    items:[{sku:p.sku, title:p.title, qty, price:p.price}], total,
+    date: d.toLocaleDateString('uk-UA')});
+  flash(`Замовлення №${String(id).padStart(4, '0')} створено. Сума ${fmt(total)}, залишок оновлено.`, 'ok');
+  location.hash = '#orders/' + id;
+}
+
+function categoriesList() {
+  return `<div class="crumb">Каталог магазину</div><h1>Категорії каталогу</h1>
+  <table><tr><th>Назва категорії</th><th>Батьківська категорія</th><th>Порядок сортування</th></tr>
+  ${S.categories.map(c => `<tr><td>${esc(c.title)}</td><td>${c.parent ? esc(catTitle(c.parent)) : '—'}</td><td>${c.sortOrder}</td></tr>`).join('')}</table>`;
+}
+
+function brandsList() {
+  return `<div class="crumb">Каталог магазину</div><h1>Бренди виробників</h1>
+  <table><tr><th>Назва бренду</th><th>Країна бренду</th></tr>
+  ${S.brands.map(b => `<tr><td>${esc(b.title)}</td><td>${esc(b.country)}</td></tr>`).join('')}</table>`;
+}
+
+function mediaList() {
+  return `<div class="crumb">Каталог магазину</div><h1>Медіатека (Фото товарів)</h1>
+  <div class="gallery">${S.media.map(m => `<div class="card"><div class="thumb"></div><span>${esc(m)}</span></div>`).join('')}</div>
+  <p style="margin-top:14px"><label style="display:inline">Завантажити фото:</label>
+  <input type="file" accept="image/*" onchange="addMedia(this)" style="width:auto;margin-left:8px"></p>`;
+}
+
+function addMedia(input) {
+  const f = input.files[0];
+  if (f) { S.media.push(f.name); flash(`Файл «${f.name}» додано до медіатеки.`, 'ok'); render(); }
+}
+
+function usersList() {
+  return `<div class="crumb">Налаштування та доступ</div><h1>Користувачі (Адміни / Менеджери)</h1>
+  <table><tr><th>Ім'я менеджера</th><th>Email</th><th>Роль у системі</th></tr>
+  ${S.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role === 'owner' ? 'Власник (повний доступ)' : 'Менеджер замовлень та каталогу'}</td></tr>`).join('')}</table>
+  <p class="muted" style="margin-top:12px">У справжній адмінці власник може тут створювати користувачів і змінювати ролі.</p>`;
+}
+
+function render() {
+  const [sec, id] = location.hash.replace(/^#\/?/, '').split('/');
+  document.querySelectorAll('nav a[data-sec]').forEach(a => a.classList.toggle('on', a.dataset.sec === sec));
+  const num = Number(id);
+  let html;
+  if (!sec) html = dashboard();
+  else if (sec === 'products') html = id === 'new' ? productForm(null) : id ? productForm(num) : productList();
+  else if (sec === 'orders') html = id === 'new' ? orderForm() : id ? orderDetail(num) : orderList();
+  else if (sec === 'categories') html = categoriesList();
+  else if (sec === 'brands') html = brandsList();
+  else if (sec === 'media') html = mediaList();
+  else if (sec === 'users') html = usersList();
+  else html = dashboard();
+  const msg = flashHtml; flashHtml = '';
+  document.getElementById('app').innerHTML = msg + html;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
