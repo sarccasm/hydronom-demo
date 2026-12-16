@@ -174,6 +174,10 @@ export interface Product {
   price: number;
   oldPrice?: number | null;
   inStock?: boolean | null;
+  /**
+   * Списується автоматично після замовлення. Порожньо — кількість не враховується. Для товарів із варіантами залишок задається у варіантах.
+   */
+  stock?: number | null;
   category: number | Category;
   brand: number | Brand;
   uploadedImage?: (number | null) | Media;
@@ -457,6 +461,7 @@ export interface ProductsSelect<T extends boolean = true> {
   price?: T;
   oldPrice?: T;
   inStock?: T;
+  stock?: T;
   category?: T;
   brand?: T;
   uploadedImage?: T;

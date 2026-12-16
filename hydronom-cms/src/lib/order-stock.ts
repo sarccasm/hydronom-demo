@@ -17,7 +17,7 @@ export function aggregateItemQuantities(items: readonly StockItem[] | null | und
   return totals
 }
 
-/** Повертає на склад залишки варіантів, що були списані при оформленні. Повертає кількість оновлених товарів. */
+/** Повертає на склад залишки товарів і варіантів, що були списані при оформленні. Повертає кількість оновлених товарів. */
 export async function releaseOrderStock(
   payload: Payload,
   items: readonly StockItem[] | null | undefined,
@@ -28,7 +28,12 @@ export async function releaseOrderStock(
 
   const found = await payload.find({
     collection: 'products',
-    where: { 'variants.sku': { in: Array.from(quantities.keys()) } },
+    where: {
+      or: [
+        { sku: { in: Array.from(quantities.keys()) } },
+        { 'variants.sku': { in: Array.from(quantities.keys()) } },
+      ],
+    },
     limit: quantities.size,
     depth: 0,
     overrideAccess: true,
@@ -38,7 +43,20 @@ export async function releaseOrderStock(
   let updated = 0
   for (const product of found.docs) {
     const variants = product.variants
-    if (!variants?.some((variant) => quantities.has(variant.sku))) continue
+    if (!variants?.length) {
+      const returned = quantities.get(product.sku) ?? 0
+      if (typeof product.stock !== 'number' || returned === 0) continue
+      await payload.update({
+        collection: 'products',
+        id: product.id,
+        overrideAccess: true,
+        req,
+        data: { stock: product.stock + returned },
+      })
+      updated += 1
+      continue
+    }
+    if (!variants.some((variant) => quantities.has(variant.sku))) continue
     await payload.update({
       collection: 'products',
       id: product.id,

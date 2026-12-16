@@ -25,6 +25,7 @@ export function getPurchaseOptions(product: {
   sku?: unknown
   price?: unknown
   inStock?: unknown
+  stock?: unknown
   colors?: unknown
   variants?: unknown
 }): PurchaseOption[] {
@@ -41,8 +42,8 @@ export function getPurchaseOptions(product: {
     sku: String(product.sku ?? ''),
     finish,
     price: Number(product.price ?? 0),
-    stock: null,
-    available: Boolean(product.inStock),
+    stock: typeof product.stock === 'number' ? product.stock : null,
+    available: typeof product.stock === 'number' ? product.stock > 0 : Boolean(product.inStock),
   }))
 }
 

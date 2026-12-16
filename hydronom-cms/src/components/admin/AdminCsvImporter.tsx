@@ -7,8 +7,9 @@ export const AdminCsvImporter: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false)
   const [isError, setIsError] = useState<boolean>(false)
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const [file, setFile] = useState<File | null>(null)
+
+  const handleImport = async () => {
     if (!file) return
 
     setLoading(true)
@@ -28,11 +29,11 @@ export const AdminCsvImporter: React.FC = () => {
       const data = await res.json()
       if (!res.ok || !data.ok) {
         setIsError(true)
-        setStatus(data.error || 'Помилка імпорту CSV-файлу')
+        setStatus(data.error || 'Помилка імпорту файлу')
       } else {
         const r = data.report
         setStatus(
-          `Імпорт успішний! Оброблено: ${r.totalRows} | Додано нових: ${r.created} | Оновлено цін/залишків: ${r.updated} | Знято з наявності: ${r.outOfStockCount}`,
+          `Товари оновлено! Оброблено: ${r.totalRows} | Додано нових: ${r.created} | Оновлено цін/залишків: ${r.updated} | Знято з наявності: ${r.outOfStockCount}`,
         )
       }
     } catch {
@@ -40,7 +41,6 @@ export const AdminCsvImporter: React.FC = () => {
       setStatus('Помилка з’єднання під час імпорту')
     } finally {
       setLoading(false)
-      e.target.value = ''
     }
   }
 
@@ -65,37 +65,45 @@ export const AdminCsvImporter: React.FC = () => {
       >
         <div>
           <strong style={{ fontSize: '15px', display: 'block', marginBottom: '4px' }}>
-            Масове оновлення прайсу з CSV (Hydronom Catalog Importer)
+            Оновлення товарів з Excel
           </strong>
           <span style={{ fontSize: '13px', opacity: 0.8 }}>
-            Завантажте оновлений файл <code>.csv</code> з Excel (підтримуються UTF-8 та Windows-1251,
-            роздільники <code>,</code> і <code>;</code>). Ціни й наявність оновляться за артикулом.
+            1. <a href="/api/catalog/export">Скачайте поточний прайс</a>. 2. Відредагуйте в Excel.
+            3. Оберіть файл і натисніть «Оновити товари». Товари шукаються за артикулом; приймаються
+            <code> .xlsx</code> і <code>.csv</code>.
           </span>
         </div>
 
-        <label
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            padding: '9px 16px',
-            borderRadius: '6px',
-            background: '#292E2B',
-            color: '#FFFFFF',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: loading ? 'wait' : 'pointer',
-            opacity: loading ? 0.65 : 1,
-          }}
-        >
-          {loading ? 'Оновлення бази...' : 'Завантажити прайс (.csv)'}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
           <input
             type="file"
-            accept=".csv,text/csv"
-            onChange={handleFileChange}
+            aria-label="Файл прайсу"
+            accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null)
+              setStatus('')
+            }}
             disabled={loading}
-            style={{ display: 'none' }}
           />
-        </label>
+          <button
+            type="button"
+            onClick={handleImport}
+            disabled={loading || !file}
+            style={{
+              padding: '9px 16px',
+              border: 'none',
+              borderRadius: '6px',
+              background: '#292E2B',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: 600,
+              cursor: loading ? 'wait' : file ? 'pointer' : 'not-allowed',
+              opacity: loading || !file ? 0.55 : 1,
+            }}
+          >
+            {loading ? 'Оновлення бази...' : 'Оновити товари'}
+          </button>
+        </div>
       </div>
 
       {status ? (

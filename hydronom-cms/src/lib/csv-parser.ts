@@ -5,6 +5,8 @@ export interface ParsedCsvProductRow {
   /** Стара ціна для акцій. undefined — колонки немає в файлі; null — колонка є, але порожня (акцію знято). */
   oldPrice?: number | null
   inStock: boolean
+  /** Залишок у штуках. undefined — колонки немає або клітинка порожня: залишок товару не чіпаємо. */
+  stock?: number
   category: string
   brand: string
   material: string
@@ -42,6 +44,13 @@ const HEADER_ALIASES: Record<string, string> = {
   instock: 'in_stock',
   в_наявності: 'in_stock',
   наявність: 'in_stock',
+
+  stock: 'stock',
+  залишок: 'stock',
+  'залишок_(шт.)': 'stock',
+  кількість: 'stock',
+  quantity: 'stock',
+  qty: 'stock',
 
   category: 'category',
   категорія: 'category',
@@ -81,6 +90,7 @@ const KNOWN_MAPPED_KEYS = new Set([
   'price',
   'old_price',
   'in_stock',
+  'stock',
   'category',
   'brand',
   'material',
@@ -208,6 +218,7 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
   const idxPrice = mappedHeaders.indexOf('price')
   const idxOldPrice = mappedHeaders.indexOf('old_price')
   const idxStock = mappedHeaders.indexOf('in_stock')
+  const idxQuantity = mappedHeaders.indexOf('stock')
   const idxCategory = mappedHeaders.indexOf('category')
   const idxBrand = mappedHeaders.indexOf('brand')
   const idxMaterial = mappedHeaders.indexOf('material')
@@ -242,7 +253,16 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
       oldPrice = parsedOld > price ? parsedOld : null
     }
 
-    const inStock = idxStock !== -1 ? parseInStockFlag(row[idxStock] ?? '') : true
+    let stock: number | undefined
+    const rawStock = idxQuantity !== -1 ? (row[idxQuantity] ?? '').replace(/\s+/g, '') : ''
+    if (rawStock) {
+      stock = Number(rawStock.replace(',', '.'))
+      if (!Number.isInteger(stock) || stock < 0) {
+        throw new Error(`Рядок ${r + 1}, артикул ${sku}: залишок має бути цілим числом від 0, а не «${rawStock}».`)
+      }
+    }
+
+    const inStock = stock !== undefined ? stock > 0 : idxStock !== -1 ? parseInStockFlag(row[idxStock] ?? '') : true
     const category = (idxCategory !== -1 && row[idxCategory] ? row[idxCategory] : 'Каталог').trim()
     const brand = (idxBrand !== -1 && row[idxBrand] ? row[idxBrand] : 'Hydronom').trim()
     const material = (idxMaterial !== -1 && row[idxMaterial] ? row[idxMaterial] : '').trim()
@@ -282,6 +302,7 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
       price,
       oldPrice,
       inStock,
+      stock,
       category,
       brand,
       material,
