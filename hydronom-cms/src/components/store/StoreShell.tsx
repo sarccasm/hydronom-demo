@@ -519,7 +519,7 @@ export function StoreShell({
                       required
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      placeholder="Шевченко"
+                      placeholder="Петренко"
                       className="w-full px-3 py-2 rounded-[6px] border border-[#ECEBEB] text-sm"
                     />
                   </div>
@@ -530,7 +530,7 @@ export function StoreShell({
                       required
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      placeholder="Маріна"
+                      placeholder="Олена"
                       className="w-full px-3 py-2 rounded-[6px] border border-[#ECEBEB] text-sm"
                     />
                   </div>
@@ -724,7 +724,13 @@ export function StoreShell({
                   </button>
                 </div>
 
-                {paymentMethod === 'iban' && (
+                {paymentMethod === 'iban' && IS_DEMO && (
+                  <p className="p-4 rounded-[8px] bg-amber-50 border border-amber-300 text-xs text-amber-900">
+                    Демонстраційна версія: реквізити для оплати не показуються. Не переказуйте кошти.
+                  </p>
+                )}
+
+                {paymentMethod === 'iban' && !IS_DEMO && (
                   <div className="p-4 rounded-[8px] bg-[#F7F8F6] border border-[#3C7BA3]/50 text-xs space-y-1.5">
                     <p className="font-semibold text-[#14293D]">
                       Реквізити ФОП ({OWNER_PAYMENT_DETAILS.bank}, МФО {OWNER_PAYMENT_DETAILS.mfo}):
@@ -781,10 +787,10 @@ export function StoreShell({
 
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="px-7 py-3 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] disabled:opacity-60 text-white text-sm font-medium transition-colors"
+                  disabled={submitting || IS_DEMO}
+                  className="disabled:cursor-not-allowed px-7 py-3 rounded-[6px] bg-[#14293D] hover:bg-[#0E1E2E] disabled:opacity-60 text-white text-sm font-medium transition-colors"
                 >
-                  {submitting ? 'Оформлюємо...' : 'Підтвердити замовлення'}
+                  {IS_DEMO ? 'Замовлення в демо вимкнено' : submitting ? 'Оформлюємо...' : 'Підтвердити замовлення'}
                 </button>
               </div>
             </form>

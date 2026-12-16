@@ -166,6 +166,7 @@ export async function importProductsFromCsvText(
       price: item.price,
       ...(item.oldPrice !== undefined ? { oldPrice: item.oldPrice } : {}),
       inStock: item.inStock,
+      ...(item.stock !== undefined ? { stock: item.stock } : {}),
       category: categoryId as number,
       brand: brandId as number,
       material: item.material,

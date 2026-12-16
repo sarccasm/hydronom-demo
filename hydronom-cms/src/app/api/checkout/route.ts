@@ -283,6 +283,18 @@ export async function POST(request: Request) {
         },
       })
 
+      // Товари без варіантів із веденим залишком: кольори одного артикулу списуються з одного запасу.
+      for (const [sku, product] of Array.from(products)) {
+        if (product.variants?.length || typeof product.stock !== 'number') continue
+        await payload.update({
+          collection: 'products',
+          id: product.id,
+          overrideAccess: true,
+          req,
+          data: { stock: product.stock - (variantQuantities.get(JSON.stringify([sku, undefined])) ?? 0) },
+        })
+      }
+
       for (const [sku, product] of Array.from(products)) {
         const variants = product.variants
         if (!variants?.some((variant) => variantQuantities.has(JSON.stringify([sku, variant.sku])))) continue

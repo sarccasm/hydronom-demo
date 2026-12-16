@@ -13,7 +13,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Каталог магазину',
-    defaultColumns: ['sku', 'title', 'price', 'inStock', 'category', 'brand'],
+    defaultColumns: ['sku', 'title', 'price', 'stock', 'inStock', 'category', 'brand'],
     listSearchableFields: ['sku', 'title', 'description'],
   },
   access: {
@@ -25,6 +25,14 @@ export const Products: CollectionConfig = {
   hooks: {
     afterChange: [invalidateCatalogHook],
     afterDelete: [invalidateCatalogHook],
+    beforeChange: [
+      // Якщо кількість ведеться, «В наявності» випливає з неї: нуль штук — товар недоступний.
+      ({ data, originalDoc }) => {
+        const stock = data.stock !== undefined ? data.stock : originalDoc?.stock
+        if (typeof stock === 'number') data.inStock = stock > 0
+        return data
+      },
+    ],
     beforeValidate: [
       ({ data }) => {
         if (data && data.title && !data.slug) {
@@ -92,6 +100,18 @@ export const Products: CollectionConfig = {
           admin: { width: '34%' },
         },
       ],
+    },
+    {
+      name: 'stock',
+      label: 'Залишок (шт.)',
+      type: 'number',
+      min: 0,
+      admin: {
+        description: 'Списується автоматично після замовлення. Порожньо — кількість не враховується. Для товарів із варіантами залишок задається у варіантах.',
+      },
+      validate: (value: unknown) => value === null || value === undefined
+        || (typeof value === 'number' && Number.isInteger(value) && value >= 0)
+        || 'Введіть цілий невід’ємний залишок.',
     },
     {
       type: 'row',
