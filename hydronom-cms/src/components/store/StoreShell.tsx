@@ -50,7 +50,8 @@ export function StoreShell({
   const totalSum = cart.reduce((acc, i) => acc + i.price * i.quantity, 0)
 
   // Поля чекауту
-  const [phone, setPhone] = useState('+380')
+  // Порожньо: покупець вписує номер сам, без попередньо вписаного префікса (раніше дублювався)
+  const [phone, setPhone] = useState('')
   const [lastName, setLastName] = useState('')
   const [firstName, setFirstName] = useState('')
   const [deliveryType, setDeliveryType] = useState<'branch' | 'postomat' | 'courier' | 'pickup'>('branch')
@@ -541,7 +542,7 @@ export function StoreShell({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+380665055956"
+                      placeholder="+380 XX XXX XX XX"
                       className="w-full px-3 py-2 rounded-[6px] border border-[#ECEBEB] text-sm"
                     />
                   </div>
