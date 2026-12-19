@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Payload } from 'payload'
-import { parseCsvProducts, splitCategoryPath } from './csv-parser'
-import { slugifyUa } from './slugify'
+import { parseCsvProducts, splitCategoryPath, type ProvidedField } from './csv-parser.ts'
+import { KNOWN_BRANDS } from './known-brands.ts'
+import { slugifyUa } from './slugify.ts'
 
 export interface CsvImportReport {
   totalRows: number
@@ -17,7 +18,16 @@ export async function importProductsFromCsvText(
   payload: Payload,
   csvText: string,
 ): Promise<CsvImportReport> {
-  const rows = parseCsvProducts(csvText)
+  // Бренди читаємо до розбору файлу: у звіті 1С бренд стоїть наприкінці назви товару
+  const existingBrands = await payload.find({
+    collection: 'brands',
+    limit: 500,
+    pagination: false,
+    overrideAccess: true,
+  })
+  const rows = parseCsvProducts(csvText, {
+    knownBrands: [...KNOWN_BRANDS, ...existingBrands.docs.map((brand) => String(brand.title))],
+  })
 
   const categoryIdCache = new Map<string, number | string>()
   const brandIdCache = new Map<string, number | string>()
@@ -45,12 +55,6 @@ export async function importProductsFromCsvText(
     if (parent !== null && parent !== undefined) categoriesWithParent.add(cat.id)
   }
 
-  const existingBrands = await payload.find({
-    collection: 'brands',
-    limit: 500,
-    pagination: false,
-    overrideAccess: true,
-  })
   for (const br of existingBrands.docs) {
     brandIdCache.set(String(br.title).toLowerCase(), br.id)
   }
@@ -149,9 +153,6 @@ export async function importProductsFromCsvText(
   for (const item of rows) {
     if (!item.inStock) outOfStockCount++
 
-    const categoryId = await ensureCategoryPath(item.category)
-    const brandId = await ensureBrand(item.brand)
-
     const existingProd = await payload.find({
       collection: 'products',
       where: { sku: { equals: item.sku } },
@@ -159,38 +160,59 @@ export async function importProductsFromCsvText(
       overrideAccess: true,
     })
 
-    const productData = {
+    const baseData = {
       sku: item.sku,
       title: item.title,
       slug: slugifyUa(`${item.title}-${item.sku}`),
       price: item.price,
       ...(item.oldPrice !== undefined ? { oldPrice: item.oldPrice } : {}),
-      inStock: item.inStock,
       ...(item.stock !== undefined ? { stock: item.stock } : {}),
-      category: categoryId as number,
-      brand: brandId as number,
-      material: item.material,
-      mount: item.mount,
-      warranty: item.warranty,
-      imageUrl: item.imageUrl,
-      description: item.description,
-      colors: item.colors.map((name) => ({ name })),
-      specifications: item.extraSpecs,
     }
 
     if (existingProd.docs[0]) {
+      // Існуючий товар оновлюємо лише полями, які є у файлі: так прайс з назвою і ціною
+      // (наприклад, звіт 1С) не затирає фото, опис, колір чи категорію, які власник уже заповнив.
+      const has = (field: ProvidedField) => item.provided.has(field)
+      const categoryId = has('category') ? await ensureCategoryPath(item.category) : undefined
+      const brandId = has('brand') ? await ensureBrand(item.brand) : undefined
       await payload.update({
         collection: 'products',
         id: existingProd.docs[0].id,
         overrideAccess: true,
-        data: productData,
+        data: {
+          ...baseData,
+          ...(has('inStock') || has('stock') ? { inStock: item.inStock } : {}),
+          ...(categoryId !== undefined ? { category: categoryId as number } : {}),
+          ...(brandId !== undefined ? { brand: brandId as number } : {}),
+          ...(has('material') ? { material: item.material } : {}),
+          ...(has('mount') ? { mount: item.mount } : {}),
+          ...(has('warranty') ? { warranty: item.warranty } : {}),
+          ...(has('imageUrl') ? { imageUrl: item.imageUrl } : {}),
+          ...(has('description') ? { description: item.description } : {}),
+          ...(has('colors') ? { colors: item.colors.map((name) => ({ name })) } : {}),
+          ...(has('specs') ? { specifications: item.extraSpecs } : {}),
+        },
       })
       updated++
     } else {
+      const categoryId = await ensureCategoryPath(item.category)
+      const brandId = await ensureBrand(item.brand)
       await payload.create({
         collection: 'products',
         overrideAccess: true,
-        data: productData,
+        data: {
+          ...baseData,
+          inStock: item.inStock,
+          category: categoryId as number,
+          brand: brandId as number,
+          material: item.material,
+          mount: item.mount,
+          warranty: item.warranty,
+          imageUrl: item.imageUrl,
+          description: item.description,
+          colors: item.colors.map((name) => ({ name })),
+          specifications: item.extraSpecs,
+        },
       })
       created++
     }

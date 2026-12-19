@@ -1,4 +1,28 @@
+/**
+ * Поля, які файл справді передає для цього рядка.
+ * Існуючий товар оновлюється тільки ними, а решту (фото, опис, колір…) імпорт не чіпає.
+ */
+export type ProvidedField =
+  | 'oldPrice'
+  | 'inStock'
+  | 'stock'
+  | 'category'
+  | 'brand'
+  | 'material'
+  | 'mount'
+  | 'warranty'
+  | 'colors'
+  | 'imageUrl'
+  | 'description'
+  | 'specs'
+
+export interface ParseCsvOptions {
+  /** Відомі бренди: якщо колонки «Бренд» немає, бренд шукається в кінці назви товару (так у звітах 1С). */
+  knownBrands?: readonly string[]
+}
+
 export interface ParsedCsvProductRow {
+  provided: ReadonlySet<ProvidedField>
   sku: string
   title: string
   price: number
@@ -30,11 +54,16 @@ const HEADER_ALIASES: Record<string, string> = {
   назва: 'title',
   назва_позиції: 'title',
   найменування: 'title',
+  номенклатура: 'title',
 
   price: 'price',
   ціна: 'price',
   роздрібна_ціна: 'price',
   вартість: 'price',
+  // Звіт 1С «Поточні залишки»
+  'ціна_реаліз.': 'price',
+  ціна_реаліз: 'price',
+  ціна_реалізації: 'price',
 
   old_price: 'old_price',
   стара_ціна: 'old_price',
@@ -82,9 +111,15 @@ const HEADER_ALIASES: Record<string, string> = {
 
   description: 'description',
   опис: 'description',
+
+  // Одиниця виміру зі звіту 1С не потрібна на сайті: її не зберігаємо як характеристику
+  'осн._од.вим': 'ignored',
+  'осн._од.вим.': 'ignored',
+  'одиниця_виміру': 'ignored',
 }
 
 const KNOWN_MAPPED_KEYS = new Set([
+  'ignored',
   'sku',
   'title',
   'price',
@@ -201,19 +236,81 @@ export function parseInStockFlag(raw: string): boolean {
   return norm === 'true' || norm === '1' || norm === 'yes' || norm === 'так' || norm === '+'
 }
 
-export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
-  const rows = parseCsvMatrix(rawCsvText)
+function mapHeaders(headerRow: readonly string[]): string[] {
+  return headerRow.map((h) => {
+    const norm = h.trim().toLowerCase().replace(/\s+/g, '_')
+    return HEADER_ALIASES[norm] ?? norm
+  })
+}
+
+/** Скільки перших рядків переглядаємо в пошуках шапки: звіти 1С мають над нею назву й дату. */
+const HEADER_SEARCH_ROWS = 20
+
+function findHeaderRow(rows: readonly string[][]): number {
+  const limit = Math.min(rows.length, HEADER_SEARCH_ROWS)
+  for (let i = 0; i < limit; i++) {
+    const mapped = mapHeaders(rows[i])
+    if (mapped.includes('sku') && mapped.includes('title') && mapped.includes('price')) return i
+  }
+  return 0
+}
+
+/** «КАТЕГОРІЯ--ЗМІШУВАЧІ ДЛЯ КУХНІ» над шапкою звіту 1С → «Змішувачі для кухні». */
+function findReportCategory(rows: readonly string[][], headerIndex: number): string | undefined {
+  for (let i = 0; i < headerIndex; i++) {
+    for (const cell of rows[i]) {
+      const match = /^категорія\s*--\s*(.+?)\s*(?:--|$)/i.exec(cell.trim())
+      if (!match) continue
+      const lower = match[1].trim().toLowerCase()
+      return lower.charAt(0).toUpperCase() + lower.slice(1)
+    }
+  }
+  return undefined
+}
+
+/** Бренд у кінці назви: «Змішувач кухня EKO4A-01 Wezer» → «Wezer». Довші назви перевіряються першими. */
+export function detectBrandInTitle(title: string, knownBrands: readonly string[]): string | undefined {
+  const candidates = Array.from(new Set(knownBrands.map((b) => b.trim()).filter(Boolean)))
+    .sort((a, b) => b.length - a.length)
+  const lowerTitle = title.toLowerCase()
+  for (const brand of candidates) {
+    const lowerBrand = brand.toLowerCase()
+    if (!lowerTitle.endsWith(lowerBrand)) continue
+    const before = lowerTitle.charAt(lowerTitle.length - lowerBrand.length - 1)
+    if (before === '' || /\s/.test(before)) return brand
+  }
+  return undefined
+}
+
+export function parseCsvProducts(rawCsvText: string, options: ParseCsvOptions = {}): ParsedCsvProductRow[] {
+  const allRows = parseCsvMatrix(rawCsvText)
+  if (allRows.length < 2) {
+    throw new Error('CSV-файл порожній або не містить рядків із товарами')
+  }
+
+  const headerIndex = findHeaderRow(allRows)
+  const reportCategory = findReportCategory(allRows, headerIndex)
+  const rows = allRows.slice(headerIndex)
   if (rows.length < 2) {
     throw new Error('CSV-файл порожній або не містить рядків із товарами')
   }
 
   const originalHeaders = rows[0].map((h) => h.trim())
-  const mappedHeaders = originalHeaders.map((h) => {
-    const norm = h.toLowerCase().replace(/\s+/g, '_')
-    return HEADER_ALIASES[norm] ?? norm
-  })
+  const mappedHeaders = mapHeaders(rows[0])
 
-  const idxSku = mappedHeaders.indexOf('sku')
+  // У звіті 1С є і «Код», і «Артикул» (часто з текстом «у назві»): беремо колонку з найрізноманітнішими значеннями
+  const skuColumns = mappedHeaders.flatMap((h, i) => (h === 'sku' ? [i] : []))
+  let idxSku = skuColumns[0] ?? -1
+  if (skuColumns.length > 1) {
+    let bestDistinct = -1
+    for (const col of skuColumns) {
+      const distinct = new Set(rows.slice(1).map((r) => (r[col] ?? '').trim()).filter(Boolean)).size
+      if (distinct > bestDistinct) {
+        bestDistinct = distinct
+        idxSku = col
+      }
+    }
+  }
   const idxTitle = mappedHeaders.indexOf('title')
   const idxPrice = mappedHeaders.indexOf('price')
   const idxOldPrice = mappedHeaders.indexOf('old_price')
@@ -235,11 +332,30 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
   }
 
   const result: ParsedCsvProductRow[] = []
+  const knownBrands = options.knownBrands ?? []
+
+  // Які колонки є у файлі: існуючий товар оновлюється тільки ними
+  const columnProvided = new Set<ProvidedField>()
+  if (idxOldPrice !== -1) columnProvided.add('oldPrice')
+  if (idxStock !== -1) columnProvided.add('inStock')
+  if (idxQuantity !== -1) columnProvided.add('stock')
+  if (idxCategory !== -1) columnProvided.add('category')
+  if (idxBrand !== -1) columnProvided.add('brand')
+  if (idxMaterial !== -1) columnProvided.add('material')
+  if (idxMount !== -1) columnProvided.add('mount')
+  if (idxWarranty !== -1) columnProvided.add('warranty')
+  if (idxColors !== -1) columnProvided.add('colors')
+  if (idxImage !== -1) columnProvided.add('imageUrl')
+  if (idxDesc !== -1) columnProvided.add('description')
+  const hasSpecColumns = mappedHeaders.some(
+    (mapped, c) => mapped && !KNOWN_MAPPED_KEYS.has(mapped) && originalHeaders[c],
+  )
+  if (hasSpecColumns) columnProvided.add('specs')
 
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r]
     const sku = (row[idxSku] ?? '').trim()
-    const title = (row[idxTitle] ?? '').trim()
+    const title = (row[idxTitle] ?? '').replace(/\s+/g, ' ').trim()
     if (!sku || !title) continue
 
     const rawPriceStr = (row[idxPrice] ?? '0').trim().replace(/\s+/g, '').replace(',', '.')
@@ -263,8 +379,13 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
     }
 
     const inStock = stock !== undefined ? stock > 0 : idxStock !== -1 ? parseInStockFlag(row[idxStock] ?? '') : true
-    const category = (idxCategory !== -1 && row[idxCategory] ? row[idxCategory] : 'Каталог').trim()
-    const brand = (idxBrand !== -1 && row[idxBrand] ? row[idxBrand] : 'Hydronom').trim()
+    // Категорія зі звіту 1С (над шапкою) діє лише для нових товарів і не перезаписує вже розкладені
+    const category = (idxCategory !== -1 && row[idxCategory] ? row[idxCategory] : reportCategory ?? 'Каталог').trim()
+    const brandFromColumn = idxBrand !== -1 && row[idxBrand] ? row[idxBrand].trim() : ''
+    const brandFromTitle = brandFromColumn ? undefined : detectBrandInTitle(title, knownBrands)
+    const brand = brandFromColumn || brandFromTitle || 'Hydronom'
+    const provided = new Set(columnProvided)
+    if (brandFromTitle) provided.add('brand')
     const material = (idxMaterial !== -1 && row[idxMaterial] ? row[idxMaterial] : '').trim()
     const mount = (idxMount !== -1 && row[idxMount] ? row[idxMount] : '').trim()
     const warranty = (idxWarranty !== -1 && row[idxWarranty] ? row[idxWarranty] : '').trim()
@@ -297,6 +418,7 @@ export function parseCsvProducts(rawCsvText: string): ParsedCsvProductRow[] {
     }
 
     result.push({
+      provided,
       sku,
       title,
       price,
