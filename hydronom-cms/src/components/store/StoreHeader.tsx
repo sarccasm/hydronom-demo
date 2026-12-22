@@ -142,9 +142,9 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
             <img src="/assets/hydronom-emblem-ring.png" alt="" className="size-11 md:size-[120px] rounded-full object-cover shrink-0" />
             <span aria-hidden="true" className="hidden md:block h-20 w-px bg-[#D5DAE0]" />
             <span className="leading-tight">
-              <span className="flex items-center gap-1.5 md:gap-3 [--h:18px] md:[--h:42px]">
+              <span className="flex items-center gap-1.5 md:gap-3 [--h:22px] md:[--h:42px]">
                 <span className="font-display font-extrabold text-[length:var(--h)] leading-none tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
-                <span aria-label="For Life" className="flex flex-col font-display font-semibold text-[length:calc(var(--h)*0.46)] leading-[calc(var(--h)*0.4)] md:-translate-y-px tracking-[0.12em] text-[#FFD700] [text-shadow:0.5px_0_#1D5FD0,-0.5px_0_#1D5FD0,0_0.5px_#1D5FD0,0_-0.5px_#1D5FD0,0.35px_0.35px_#1D5FD0,-0.35px_0.35px_#1D5FD0,0.35px_-0.35px_#1D5FD0,-0.35px_-0.35px_#1D5FD0] md:[text-shadow:0.8px_0_#1D5FD0,-0.8px_0_#1D5FD0,0_0.8px_#1D5FD0,0_-0.8px_#1D5FD0,0.55px_0.55px_#1D5FD0,-0.55px_0.55px_#1D5FD0,0.55px_-0.55px_#1D5FD0,-0.55px_-0.55px_#1D5FD0]">
+                <span aria-label="For Life" className="flex flex-col font-display font-bold md:font-semibold text-[length:calc(var(--h)*0.46)] leading-[calc(var(--h)*0.4)] md:-translate-y-px tracking-[0.12em] text-[#FFD700] [text-shadow:0.8px_0_#1D5FD0,-0.8px_0_#1D5FD0,0_0.8px_#1D5FD0,0_-0.8px_#1D5FD0,0.6px_0.6px_#1D5FD0,-0.6px_0.6px_#1D5FD0,0.6px_-0.6px_#1D5FD0,-0.6px_-0.6px_#1D5FD0] md:[text-shadow:0.8px_0_#1D5FD0,-0.8px_0_#1D5FD0,0_0.8px_#1D5FD0,0_-0.8px_#1D5FD0,0.55px_0.55px_#1D5FD0,-0.55px_0.55px_#1D5FD0,0.55px_-0.55px_#1D5FD0,-0.55px_-0.55px_#1D5FD0]">
                   <span aria-hidden="true">FOR</span>
                   <span aria-hidden="true">LIFE</span>
                 </span>
