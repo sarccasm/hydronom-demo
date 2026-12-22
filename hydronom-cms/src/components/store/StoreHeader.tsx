@@ -216,6 +216,11 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
           </div>
         </div>
 
+        {/* Рядок розділів на телефоні: у шапку він не поміщається, тому окремо дрібним шрифтом */}
+        <p className="md:hidden border-t border-[#ECEBEB] px-3 py-1.5 text-center text-[10px] leading-none tracking-[0.02em] text-[#14293D] font-medium">
+          САНТЕХНІКА • ОПАЛЕННЯ • ВЕНТИЛЯЦІЯ • ІНЖЕНЕРНІ РІШЕННЯ
+        </p>
+
         {/* Навігаційний рядок з меню «Каталог товарів» */}
         <div ref={navRef} className="relative hidden md:block border-t border-[#ECEBEB]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-[47px] flex items-center gap-6">
