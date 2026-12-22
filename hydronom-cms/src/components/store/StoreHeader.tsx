@@ -103,7 +103,7 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
               <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
               Чернівці, вул. Шухевича, 7
             </span>
-            <span className="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span className="hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap">
               <Clock className="size-3.5 shrink-0" aria-hidden="true" />
               {STORE_INFO.schedule}
             </span>
@@ -145,6 +145,9 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
               <span className="block font-display font-bold text-lg md:text-[42px] md:leading-none tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
               <span className="hidden md:block mt-2 text-[22px] leading-none font-display font-semibold tracking-[0.62em] text-[#C9A24A]">
                 FOR LIFE
+              </span>
+              <span className="hidden md:block mt-2 text-[13px] tracking-[0.01em] text-[#14293D] font-medium">
+                САНТЕХНІКА • ОПАЛЕННЯ • ВЕНТИЛЯЦІЯ • ІНЖЕНЕРНІ РІШЕННЯ
               </span>
             </span>
           </Link>
