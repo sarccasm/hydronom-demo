@@ -127,7 +127,7 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
 
       <header className="sticky top-0 z-40 bg-white border-b border-[#ECEBEB]">
         {/* Основний рядок: логотип, пошук, дії */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[76px] flex items-center gap-3 sm:gap-5">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[136px] flex items-center gap-3 sm:gap-5">
           <button
             type="button"
             aria-label={mobileOpen ? 'Закрити меню' : 'Відкрити меню'}
@@ -139,11 +139,11 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
           </button>
 
           <Link href="/" className="inline-flex items-center gap-3 md:gap-4 shrink-0">
-            <img src="/assets/hydronom-emblem.png" alt="" className="size-9 md:size-[72px] rounded-full object-cover shrink-0" />
-            <span aria-hidden="true" className="hidden md:block h-12 w-px bg-[#D5DAE0]" />
+            <img src="/assets/hydronom-emblem-ring.png" alt="" className="size-9 md:size-[120px] rounded-full object-cover shrink-0" />
+            <span aria-hidden="true" className="hidden md:block h-20 w-px bg-[#D5DAE0]" />
             <span className="leading-tight">
-              <span className="block font-display font-bold text-lg md:text-[30px] tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
-              <span className="hidden md:block text-[11px] tracking-[0.01em] text-[#14293D] font-medium">
+              <span className="block font-display font-bold text-lg md:text-[42px] md:leading-none tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
+              <span className="hidden md:block mt-1.5 text-[15px] tracking-[0.01em] text-[#14293D] font-medium">
                 САНТЕХНІКА • ОПАЛЕННЯ • ІНЖЕНЕРНІ РІШЕННЯ
               </span>
             </span>
