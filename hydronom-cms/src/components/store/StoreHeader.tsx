@@ -143,8 +143,8 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
             <span aria-hidden="true" className="hidden md:block h-20 w-px bg-[#D5DAE0]" />
             <span className="leading-tight">
               <span className="block font-display font-bold text-lg md:text-[42px] md:leading-none tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
-              <span className="hidden md:block mt-1.5 text-[15px] tracking-[0.01em] text-[#14293D] font-medium">
-                САНТЕХНІКА • ОПАЛЕННЯ • ІНЖЕНЕРНІ РІШЕННЯ
+              <span className="hidden md:block mt-2 text-[22px] leading-none font-display font-semibold tracking-[0.62em] text-[#C9A24A]">
+                FOR LIFE
               </span>
             </span>
           </Link>
