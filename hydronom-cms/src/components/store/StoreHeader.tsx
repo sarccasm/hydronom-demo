@@ -142,9 +142,12 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
             <img src="/assets/hydronom-emblem-ring.png" alt="" className="size-11 md:size-[120px] rounded-full object-cover shrink-0" />
             <span aria-hidden="true" className="hidden md:block h-20 w-px bg-[#D5DAE0]" />
             <span className="leading-tight">
-              <span className="block font-display font-bold text-lg leading-none md:text-[42px] tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
-              <span className="block mt-1.5 md:mt-2 text-[10px] md:text-[22px] leading-none font-display font-semibold tracking-[0.5em] md:tracking-[0.62em] text-[#C9A24A]">
-                FOR LIFE
+              <span className="flex items-center gap-1.5 md:gap-3">
+                <span className="font-display font-bold text-lg leading-none md:text-[42px] tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
+                <span aria-label="For Life" className="flex flex-col font-display font-semibold text-[9px] md:text-[17px] leading-[1.15] tracking-[0.22em] text-[#E3B341] [-webkit-text-stroke:0.9px_#1E78E6] md:[-webkit-text-stroke:1.5px_#1E78E6] [paint-order:stroke_fill]">
+                  <span aria-hidden="true">FOR</span>
+                  <span aria-hidden="true">LIFE</span>
+                </span>
               </span>
               <span className="hidden md:block mt-2 text-[13px] tracking-[0.01em] text-[#14293D] font-medium">
                 САНТЕХНІКА • ОПАЛЕННЯ • ВЕНТИЛЯЦІЯ • ІНЖЕНЕРНІ РІШЕННЯ
