@@ -139,11 +139,11 @@ export function StoreHeader({ categories, products }: { categories: CategoryNode
           </button>
 
           <Link href="/" className="inline-flex items-center gap-3 md:gap-4 shrink-0">
-            <img src="/assets/hydronom-emblem-ring.png" alt="" className="size-9 md:size-[120px] rounded-full object-cover shrink-0" />
+            <img src="/assets/hydronom-emblem-ring.png" alt="" className="size-11 md:size-[120px] rounded-full object-cover shrink-0" />
             <span aria-hidden="true" className="hidden md:block h-20 w-px bg-[#D5DAE0]" />
             <span className="leading-tight">
-              <span className="block font-display font-bold text-lg md:text-[42px] md:leading-none tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
-              <span className="hidden md:block mt-2 text-[22px] leading-none font-display font-semibold tracking-[0.62em] text-[#C9A24A]">
+              <span className="block font-display font-bold text-lg leading-none md:text-[42px] tracking-[0.06em] text-[#14293D]">HYDRONOM</span>
+              <span className="block mt-1.5 md:mt-2 text-[10px] md:text-[22px] leading-none font-display font-semibold tracking-[0.5em] md:tracking-[0.62em] text-[#C9A24A]">
                 FOR LIFE
               </span>
               <span className="hidden md:block mt-2 text-[13px] tracking-[0.01em] text-[#14293D] font-medium">
