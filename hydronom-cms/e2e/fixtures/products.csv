@@ -1,0 +1,4 @@
+id,title,price,in_stock,category,brand,colors,image_url,description,stock
+T-CART,Тестовий котел для кошика,1500.50,true,Опалення > Котли,Vaillant,Білий,./assets/ph-kotly-1.jpg,Тестовий товар,5
+T-LAST,Тестовий котел останній,900,true,Опалення > Котли,Bosch,Білий,./assets/ph-kotly-2.jpg,Тестовий товар,1
+T-API,Тестовий котел для API,700,true,Опалення > Котли,Bosch,Білий,./assets/ph-kotly-3.jpg,Тестовий товар,10
